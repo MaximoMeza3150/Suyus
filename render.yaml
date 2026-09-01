@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: banco-ejercicios
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "./start.sh"
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: "3.12.4"
+      # Con un disco persistente, descomenta las dos líneas siguientes
+      # y añade el disco montado en /var/data desde el panel de Render.
+      # - key: DB_PATH
+      #   value: "/var/data/db.sqlite3"
