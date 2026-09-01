@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+{% block titulo %}Registrar alumno{% endblock %}
+{% block contenido %}
+<div class="hoja" style="max-width:520px">
+  <p class="eyebrow">Panel del profesor</p>
+  <h1>Registrar alumno</h1>
+  <p class="apunte">El alumno ingresará con el usuario y la contraseña que escribas aquí. Empezará en el nivel «Muy fácil» de las tres materias.</p>
+  <form method="post" class="vertical">{% csrf_token %}
+    {% for campo in form %}
+      <div>
+        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo }}
+        {% if campo.errors %}<p class="errores">{{ campo.errors|striptags }}</p>{% endif %}
+      </div>
+    {% endfor %}
+    <div>
+      <button class="boton" type="submit">Guardar alumno</button>
+      <a class="boton secundario" href="{% url 'panel_profesor' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

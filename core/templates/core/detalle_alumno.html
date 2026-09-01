@@ -1,0 +1,60 @@
+{% extends "core/base.html" %}
+{% block titulo %}{{ alumno.get_full_name|default:alumno.username }}{% endblock %}
+{% block contenido %}
+<div class="hoja">
+  <p class="eyebrow">Ficha del alumno · usuario <span class="codigo">{{ alumno.username }}</span></p>
+  <h1>{{ alumno.get_full_name|default:alumno.username }}</h1>
+  <p class="apunte">{{ alumno.perfil.grado }}to grado · sección {{ alumno.perfil.seccion|default:"—" }}</p>
+</div>
+
+<div class="materias">
+  {% for p in progresos %}
+  <section class="materia" style="--color: {{ p.color }}">
+    <h2>{{ p.nombre }}</h2>
+    <span class="nivel-etiqueta">Nivel {{ p.dificultad }} de 5 · {{ p.nombre_nivel }}</span>
+    <p class="apunte">Seguidos: {{ p.racha }}/10 · mejor racha: {{ p.mejor_racha }}<br>
+      {{ p.resueltos }} resueltos · {{ p.aciertos }} correctos ({{ p.porcentaje }}%)</p>
+  </section>
+  {% empty %}
+  <div class="hoja"><p>Este alumno todavía no ha practicado.</p></div>
+  {% endfor %}
+</div>
+
+{% if por_subtema %}
+<div class="hoja">
+  <h2>Temas con más práctica</h2>
+  <div class="tabla-envoltura">
+  <table>
+    <tr><th>Tema</th><th>Ejercicios</th><th>Correctos</th><th>% de acierto</th></tr>
+    {% for s in por_subtema %}
+    <tr><td>{{ s.ejercicio__subtema }}</td><td class="dato">{{ s.total }}</td><td class="dato">{{ s.ok }}</td>
+        <td class="dato {% if s.pct < 60 %}no{% else %}ok{% endif %}">{{ s.pct }}%</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="hoja">
+  <h2>Últimas respuestas</h2>
+  <div class="tabla-envoltura">
+  <table>
+    <tr><th>Fecha</th><th>Código</th><th>Enunciado</th><th>Nivel</th><th>Resultado</th></tr>
+    {% for i in pagina %}
+    <tr>
+      <td class="dato">{{ i.creado|date:"d/m/Y H:i" }}</td>
+      <td class="codigo">{{ i.ejercicio.codigo }}</td>
+      <td>{{ i.ejercicio.enunciado|truncatechars:90 }}</td>
+      <td><span class="pastilla n{{ i.dificultad }}">{{ i.dificultad }}/5</span></td>
+      <td>{% if i.correcto %}<span class="ok">Correcto</span>{% else %}<span class="no">Incorrecto</span>{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="5">Sin respuestas registradas.</td></tr>{% endfor %}
+  </table>
+  </div>
+  <div class="paginacion">
+    {% if pagina.has_previous %}<a class="boton secundario" href="?pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    {% if pagina.has_next %}<a class="boton secundario" href="?pagina={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

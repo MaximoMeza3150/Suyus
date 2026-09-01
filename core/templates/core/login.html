@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+{% block titulo %}Ingresar{% endblock %}
+{% block contenido %}
+<div class="acceso">
+  <div class="hoja">
+    <p class="eyebrow">{{ colegio }}<br>{{ ugel }} · {{ anio_lectivo }}</p>
+    <h1>Banco de ejercicios de matemática</h1>
+    <p class="apunte">Aritmética, Álgebra y Geometría para 5to y 6to de primaria. Ingresa con el usuario que te dio tu profesora.</p>
+    {% if form.errors %}<div class="aviso">Usuario o contraseña incorrectos. Vuelve a intentarlo.</div>{% endif %}
+    <form method="post" class="vertical">{% csrf_token %}
+      <div>
+        <label for="id_username">Usuario</label>
+        {{ form.username }}
+      </div>
+      <div>
+        <label for="id_password">Contraseña</label>
+        {{ form.password }}
+      </div>
+      <button class="boton grande" type="submit">Ingresar</button>
+    </form>
+    <div class="pistas">
+      <strong>Cuentas de prueba</strong><br>
+      Profesora: <code>profesora</code> / <code>chincheros2026</code><br>
+      Alumno de 5to: <code>alumno5</code> / <code>chincheros2026</code><br>
+      Alumno de 6to: <code>alumno6</code> / <code>chincheros2026</code>
+    </div>
+  </div>
+</div>
+{% endblock %}

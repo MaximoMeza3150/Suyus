@@ -1,0 +1,206 @@
+/* ============================================================
+   Banco de ejercicios · I.E.P. El Carmelo de Villa
+   Identidad visual: cuaderno cuadriculado de matemática.
+   ============================================================ */
+:root {
+  --papel: #f7f9fc;
+  --papel-hoja: #ffffff;
+  --cuadricula: #dde5f3;
+  --tinta: #16233a;
+  --tinta-suave: #5a6b85;
+  --linea: #c9d5e8;
+  --aritmetica: #1f6feb;
+  --algebra: #7b3fd4;
+  --geometria: #1a7f37;
+  --correcto: #14733a;
+  --correcto-fondo: #e5f6ea;
+  --error: #b3271e;
+  --error-fondo: #fdeceb;
+  --ambar: #e08a15;
+  --sombra: 4px 4px 0 var(--tinta);
+  --radio: 10px;
+  --display: "Trebuchet MS", "Lucida Grande", Verdana, sans-serif;
+  --texto: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --datos: "Consolas", "SF Mono", "DejaVu Sans Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--texto);
+  color: var(--tinta);
+  background-color: var(--papel);
+  background-image:
+    linear-gradient(var(--cuadricula) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cuadricula) 1px, transparent 1px);
+  background-size: 26px 26px;
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; margin: 0 0 .4rem; }
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.35rem; }
+a { color: var(--aritmetica); }
+code, .codigo, .dato { font-family: var(--datos); }
+
+/* ---------------------------------------------------------- estructura */
+.barra {
+  background: var(--tinta);
+  color: #fff;
+  border-bottom: 3px solid var(--ambar);
+}
+.barra .contenido {
+  max-width: 1120px; margin: 0 auto; padding: .7rem 1rem;
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
+.barra .marca { font-family: var(--display); font-weight: bold; font-size: 1.05rem; letter-spacing: .01em; }
+.barra .marca span { display: block; font-size: .72rem; font-weight: normal; color: #9db4d6; letter-spacing: .06em; text-transform: uppercase; }
+.barra nav { margin-left: auto; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.barra nav a, .barra nav button {
+  color: #dce6f5; text-decoration: none; font-size: .9rem;
+  padding: .35rem .7rem; border-radius: 999px; border: 1px solid transparent;
+  background: none; cursor: pointer; font-family: var(--texto);
+}
+.barra nav a:hover, .barra nav button:hover { background: rgba(255,255,255,.12); color: #fff; }
+.barra nav .quien { color: #9db4d6; font-size: .82rem; padding-right: .3rem; }
+
+main { max-width: 1120px; margin: 0 auto; padding: 1.6rem 1rem 3rem; }
+
+.hoja {
+  background: var(--papel-hoja);
+  border: 2px solid var(--tinta);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 1.2rem 1.3rem;
+  margin-bottom: 1.3rem;
+}
+.eyebrow {
+  font-family: var(--datos); font-size: .72rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--tinta-suave); margin-bottom: .25rem;
+}
+.apunte { color: var(--tinta-suave); font-size: .9rem; }
+
+/* ---------------------------------------------------------- materias */
+.materias { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.1rem; }
+.materia {
+  background: var(--papel-hoja);
+  border: 2px solid var(--tinta);
+  border-left: 14px solid var(--color, var(--aritmetica));
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 1.1rem 1.2rem;
+  display: flex; flex-direction: column; gap: .6rem;
+}
+.materia .icono { font-size: 1.9rem; line-height: 1; }
+.materia h2 { color: var(--color); }
+.nivel-etiqueta {
+  display: inline-block; font-family: var(--datos); font-size: .78rem;
+  background: #eef2f9; border: 1px solid var(--linea); border-radius: 999px;
+  padding: .15rem .6rem; color: var(--tinta-suave);
+}
+
+/* casillero de racha: 10 casillas como en el cuaderno cuadriculado */
+.casillas { display: flex; gap: 4px; }
+.casillas i {
+  width: 22px; height: 22px; border: 2px solid var(--linea);
+  border-radius: 4px; background: #fff; display: block;
+}
+.casillas i.lleno { background: var(--color, var(--aritmetica)); border-color: var(--color, var(--aritmetica)); }
+
+.boton {
+  display: inline-block; font-family: var(--display); font-weight: bold;
+  background: var(--color, var(--tinta)); color: #fff; text-decoration: none;
+  border: 2px solid var(--tinta); border-radius: 8px; box-shadow: 3px 3px 0 var(--tinta);
+  padding: .55rem 1.1rem; cursor: pointer; font-size: 1rem;
+}
+.boton:hover { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--tinta); }
+.boton.secundario { background: #fff; color: var(--tinta); }
+.boton.grande { font-size: 1.1rem; padding: .7rem 1.4rem; }
+
+/* ---------------------------------------------------------- ejercicio */
+.enunciado {
+  font-size: 1.25rem; font-family: var(--display); line-height: 1.45;
+  border-left: 5px solid var(--color); padding-left: .9rem; margin: .8rem 0 1.2rem;
+}
+.alternativas { display: grid; gap: .6rem; }
+.alternativa {
+  display: flex; gap: .8rem; align-items: flex-start;
+  border: 2px solid var(--linea); border-radius: 8px; background: #fff;
+  padding: .7rem .9rem; cursor: pointer; font-size: 1.02rem;
+}
+.alternativa:hover { border-color: var(--color); background: #f8fbff; }
+.alternativa input { margin-top: .25rem; accent-color: var(--color); width: 18px; height: 18px; }
+.alternativa .letra {
+  font-family: var(--datos); font-weight: bold; color: var(--tinta-suave);
+  min-width: 1.2rem;
+}
+.alternativa:focus-within { outline: 3px solid var(--ambar); outline-offset: 2px; }
+.alternativa.acierto { border-color: var(--correcto); background: var(--correcto-fondo); }
+.alternativa.fallo { border-color: var(--error); background: var(--error-fondo); }
+
+.veredicto { border-radius: 8px; padding: .9rem 1.1rem; margin: 1rem 0; border: 2px solid; }
+.veredicto.bien { border-color: var(--correcto); background: var(--correcto-fondo); color: var(--correcto); }
+.veredicto.mal { border-color: var(--error); background: var(--error-fondo); color: var(--error); }
+.veredicto strong { font-family: var(--display); font-size: 1.1rem; }
+.solucion { background: #f4f7fc; border: 1px dashed var(--linea); border-radius: 8px; padding: .8rem 1rem; margin-top: .8rem; }
+.solucion .titulo { font-family: var(--datos); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-suave); }
+
+.subida {
+  background: #fff7e6; border: 2px solid var(--ambar); color: #8a5200;
+  border-radius: 8px; padding: .8rem 1rem; margin: 1rem 0; font-family: var(--display);
+}
+
+/* ---------------------------------------------------------- tablas */
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { background: #eef2f9; font-family: var(--display); font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+tr:hover td { background: #f8fbff; }
+.tabla-envoltura { overflow-x: auto; }
+
+.pastilla {
+  display: inline-block; font-family: var(--datos); font-size: .75rem;
+  border-radius: 999px; padding: .1rem .55rem; border: 1px solid var(--linea); background: #fff;
+}
+.pastilla.n1 { background: #e8f4ff; border-color: #9ccafc; }
+.pastilla.n2 { background: #e5f6ea; border-color: #9bd8ae; }
+.pastilla.n3 { background: #fff6e0; border-color: #f0cd84; }
+.pastilla.n4 { background: #ffeede; border-color: #f5b585; }
+.pastilla.n5 { background: #fde8e6; border-color: #eda49d; }
+.ok { color: var(--correcto); font-weight: bold; }
+.no { color: var(--error); font-weight: bold; }
+
+/* ---------------------------------------------------------- formularios */
+form.vertical { display: grid; gap: .9rem; max-width: 420px; }
+label { font-size: .88rem; font-weight: 600; display: block; margin-bottom: .2rem; }
+input[type=text], input[type=password], input[type=number], select {
+  width: 100%; padding: .55rem .7rem; font-size: 1rem; font-family: var(--texto);
+  border: 2px solid var(--linea); border-radius: 8px; background: #fff; color: var(--tinta);
+}
+input:focus, select:focus, .boton:focus-visible, a:focus-visible {
+  outline: 3px solid var(--ambar); outline-offset: 2px; border-color: var(--tinta);
+}
+.filtros { display: flex; gap: .6rem; flex-wrap: wrap; align-items: flex-end; }
+.filtros > div { min-width: 130px; }
+.errores { color: var(--error); font-size: .85rem; margin: .2rem 0 0; }
+
+/* ---------------------------------------------------------- login */
+.acceso { max-width: 430px; margin: 3.5rem auto; }
+.acceso .hoja { padding: 1.6rem; }
+.acceso h1 { font-size: 1.6rem; }
+.pistas { font-size: .82rem; color: var(--tinta-suave); border-top: 1px dashed var(--linea); margin-top: 1.2rem; padding-top: .8rem; }
+.pistas code { background: #eef2f9; padding: .05rem .3rem; border-radius: 4px; }
+
+.aviso { border: 2px solid var(--ambar); background: #fff7e6; border-radius: 8px; padding: .7rem 1rem; margin-bottom: 1rem; }
+.paginacion { display: flex; gap: .5rem; align-items: center; margin-top: 1rem; font-size: .9rem; }
+.marcadores { display: flex; gap: 1.6rem; flex-wrap: wrap; }
+.marcador .cifra { font-family: var(--display); font-size: 1.9rem; font-weight: bold; line-height: 1; }
+.marcador .rotulo { font-size: .78rem; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .06em; }
+
+@media (max-width: 640px) {
+  .enunciado { font-size: 1.1rem; }
+  .barra .contenido { padding: .6rem .8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boton:hover { transform: none; }
+}

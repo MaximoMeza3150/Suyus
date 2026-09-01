@@ -1,0 +1,36 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Banco de ejercicios{% endblock %} · {{ colegio }}</title>
+  <link rel="stylesheet" href="{% static 'core/estilos.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<header class="barra">
+  <div class="contenido">
+    <div class="marca">Banco de ejercicios<span>{{ colegio }} · {{ ugel }} · {{ anio_lectivo }}</span></div>
+    <nav>
+      {% if es_profesor %}
+        <a href="{% url 'panel_profesor' %}">Alumnos</a>
+        <a href="{% url 'banco' %}">Ejercicios</a>
+        <a href="{% url 'crear_alumno' %}">Nuevo alumno</a>
+      {% else %}
+        <a href="{% url 'panel_alumno' %}">Mis materias</a>
+        <a href="{% url 'historial' %}">Mi historial</a>
+      {% endif %}
+      <span class="quien">{{ user.get_full_name|default:user.username }}</span>
+      <form action="{% url 'logout' %}" method="post" style="display:inline">{% csrf_token %}
+        <button type="submit">Salir</button>
+      </form>
+    </nav>
+  </div>
+</header>
+{% endif %}
+<main>
+  {% if messages %}{% for m in messages %}<div class="aviso">{{ m }}</div>{% endfor %}{% endif %}
+  {% block contenido %}{% endblock %}
+</main>
+</body>
+</html>

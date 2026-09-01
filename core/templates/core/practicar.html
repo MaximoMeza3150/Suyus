@@ -1,0 +1,79 @@
+{% extends "core/base.html" %}{% load utiles %}
+{% block titulo %}{{ nombre_curso }}{% endblock %}
+{% block contenido %}
+<div class="hoja" style="--color: {{ color }}">
+  <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center">
+    <div>
+      <p class="eyebrow">{{ icono }} {{ nombre_curso }} · {{ perfil.grado }}to grado</p>
+      <h1 style="color:{{ color }}">Nivel {{ progreso.dificultad }} de 5 · {{ progreso.nombre_nivel }}</h1>
+      <p class="apunte">Seguidos sin fallar: <strong>{{ progreso.racha }} de {{ meta }}</strong></p>
+      <div class="casillas" style="--color: {{ color }}">{% for c in progreso.racha|casillas %}<i class="{% if c %}lleno{% endif %}"></i>{% endfor %}</div>
+    </div>
+    <form method="get" class="filtros">
+      <div>
+        <label for="mes">Mes del sílabus</label>
+        <select name="mes" id="mes" onchange="this.form.submit()">
+          <option value="">Todos los meses</option>
+          {% for n, nombre in meses %}<option value="{{ n }}" {% if mes_sel == n %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+        </select>
+      </div>
+      <noscript><button class="boton secundario" type="submit">Filtrar</button></noscript>
+    </form>
+  </div>
+</div>
+
+{% if not ejercicio %}
+  <div class="hoja"><h2>Todavía no hay ejercicios para este filtro</h2>
+  <p class="apunte">Prueba con otro mes o vuelve a tus materias.</p>
+  <a class="boton" href="{% url 'panel_alumno' %}">Volver a mis materias</a></div>
+{% else %}
+<div class="hoja" style="--color: {{ color }}">
+  <p class="eyebrow">{{ ejercicio.mes }} · {{ ejercicio.subtema }} · <span class="codigo">{{ ejercicio.codigo }}</span></p>
+  <p class="enunciado">{{ ejercicio.enunciado }}</p>
+
+  {% if resultado %}
+    <div class="alternativas">
+      {% for texto in ejercicio.alternativas %}
+        <div class="alternativa {% if forloop.counter0 == ejercicio.correcta %}acierto{% elif forloop.counter0 == elegida %}fallo{% endif %}">
+          <span class="letra">{{ forloop.counter0|letra }}</span>
+          <span>{{ texto }}
+            {% if forloop.counter0 == ejercicio.correcta %}<strong class="ok"> ← respuesta correcta</strong>
+            {% elif forloop.counter0 == elegida %}<strong class="no"> ← tu respuesta</strong>{% endif %}
+          </span>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="veredicto {% if correcto %}bien{% else %}mal{% endif %}">
+      {% if correcto %}<strong>¡Correcto!</strong> Llevas {{ progreso.racha }} de {{ meta }} seguidos en este nivel.
+      {% else %}<strong>Esta vez no.</strong> El contador de seguidos vuelve a cero, pero puedes intentarlo con el siguiente ejercicio.{% endif %}
+      <div class="solucion">
+        <div class="titulo">Cómo se resuelve</div>
+        <div>{{ ejercicio.solucion }}</div>
+      </div>
+    </div>
+
+    {% if subio %}<div class="subida">🎉 ¡Subiste de nivel! Ahora estás en el nivel {{ progreso.dificultad }} de 5: {{ nivel_nuevo }}.</div>{% endif %}
+
+    <a class="boton grande" href="{% url 'practicar' curso %}{% if mes_sel %}?mes={{ mes_sel }}{% endif %}">Siguiente ejercicio</a>
+    <a class="boton secundario" href="{% url 'panel_alumno' %}">Volver a mis materias</a>
+
+  {% else %}
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="ejercicio_id" value="{{ ejercicio.id }}">
+      <input type="hidden" name="mes" value="{{ mes_sel }}">
+      <div class="alternativas">
+        {% for i, texto in opciones %}
+        <label class="alternativa">
+          <input type="radio" name="alternativa" value="{{ i }}" required>
+          <span class="letra">{{ i|letra }}</span>
+          <span>{{ texto }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <p style="margin-top:1.1rem"><button class="boton grande" type="submit">Comprobar respuesta</button></p>
+    </form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

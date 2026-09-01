@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}{% load utiles %}
+{% block titulo %}Mis materias{% endblock %}
+{% block contenido %}
+<div class="hoja">
+  <p class="eyebrow">Hola, {{ user.first_name|default:user.username }} · {{ perfil.grado }}to grado {{ perfil.seccion }}</p>
+  <h1>Elige una materia y empieza a practicar</h1>
+  <p class="apunte">Cada materia empieza en el nivel <strong>Muy fácil</strong>. Cuando respondas <strong>{{ meta }} ejercicios seguidos sin equivocarte</strong>, subes al siguiente nivel. Si fallas uno, el contador vuelve a cero.</p>
+  <div class="marcadores" style="margin-top:1rem">
+    <div class="marcador"><div class="cifra">{{ total }}</div><div class="rotulo">Ejercicios resueltos</div></div>
+    <div class="marcador"><div class="cifra">{{ aciertos }}</div><div class="rotulo">Respuestas correctas</div></div>
+    <div class="marcador"><div class="cifra">{{ porcentaje }}%</div><div class="rotulo">Aciertos</div></div>
+  </div>
+</div>
+
+<div class="materias">
+  {% for t in tarjetas %}
+  <section class="materia" style="--color: {{ t.color }}">
+    <div class="icono">{{ t.icono }}</div>
+    <h2>{{ t.nombre }}</h2>
+    <div>
+      <span class="nivel-etiqueta">Nivel {{ t.progreso.dificultad }} de 5 · {{ t.progreso.nombre_nivel }}</span>
+    </div>
+    <div>
+      <p class="apunte" style="margin:.2rem 0 .35rem">Seguidos sin fallar: <strong>{{ t.progreso.racha }} de {{ meta }}</strong></p>
+      <div class="casillas">{% for c in t.progreso.racha|casillas %}<i class="{% if c %}lleno{% endif %}"></i>{% endfor %}</div>
+    </div>
+    <p class="apunte">
+      {{ t.progreso.resueltos }} resueltos · {{ t.progreso.aciertos }} correctos ({{ t.progreso.porcentaje }}%)<br>
+      {{ t.disponibles }} ejercicios disponibles en este nivel
+    </p>
+    <a class="boton" href="{% url 'practicar' t.clave %}">Practicar {{ t.nombre }}</a>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

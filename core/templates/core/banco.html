@@ -1,0 +1,52 @@
+{% extends "core/base.html" %}{% load utiles %}
+{% block titulo %}Banco de ejercicios{% endblock %}
+{% block contenido %}
+<div class="hoja">
+  <p class="eyebrow">Panel del profesor</p>
+  <h1>Banco de ejercicios</h1>
+  <p class="apunte">{{ total }} ejercicios encontrados. Cada uno muestra sus 5 alternativas; la correcta va marcada en verde.</p>
+  <form method="get" class="filtros" style="margin-top:1rem">
+    <div><label for="q">Buscar</label><input type="text" name="q" id="q" value="{{ f.q }}" placeholder="código, enunciado o tema"></div>
+    <div><label for="curso">Materia</label>
+      <select name="curso" id="curso"><option value="">Todas</option>
+        {% for c, nombre in cursos %}<option value="{{ c }}" {% if f.curso == c %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+      </select></div>
+    <div><label for="grado">Grado</label>
+      <select name="grado" id="grado"><option value="">Todos</option>
+        {% for g in grados %}<option value="{{ g }}" {% if f.grado == g|stringformat:"s" %}selected{% endif %}>{{ g }}to</option>{% endfor %}
+      </select></div>
+    <div><label for="mes">Mes</label>
+      <select name="mes" id="mes"><option value="">Todos</option>
+        {% for n, nombre in meses %}<option value="{{ n }}" {% if f.mes == n|stringformat:"s" %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+      </select></div>
+    <div><label for="dificultad">Nivel</label>
+      <select name="dificultad" id="dificultad"><option value="">Todos</option>
+        {% for n, nombre in niveles %}<option value="{{ n }}" {% if f.dificultad == n|stringformat:"s" %}selected{% endif %}>{{ n }} · {{ nombre }}</option>{% endfor %}
+      </select></div>
+    <div><button class="boton" type="submit">Filtrar</button></div>
+  </form>
+</div>
+
+{% for e in pagina %}
+<div class="hoja">
+  <p class="eyebrow"><span class="codigo">{{ e.codigo }}</span> · {{ e.get_curso_display }} · {{ e.grado }}to · {{ e.mes }} · {{ e.subtema }} · <span class="pastilla n{{ e.dificultad }}">Nivel {{ e.dificultad }} · {{ e.nivel }}</span></p>
+  <p style="font-size:1.05rem;margin:.3rem 0 .6rem"><strong>{{ e.enunciado }}</strong></p>
+  <div class="alternativas">
+    {% for texto in e.alternativas %}
+      <div class="alternativa {% if forloop.counter0 == e.correcta %}acierto{% endif %}">
+        <span class="letra">{{ forloop.counter0|letra }}</span><span>{{ texto }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="solucion"><div class="titulo">Solución</div>{{ e.solucion }}</div>
+</div>
+{% empty %}
+<div class="hoja"><p>No se encontraron ejercicios con esos filtros.</p></div>
+{% endfor %}
+
+<div class="paginacion">
+  {% if pagina.has_previous %}<a class="boton secundario" href="?{% if f.q %}q={{ f.q }}&{% endif %}{% if f.curso %}curso={{ f.curso }}&{% endif %}{% if f.grado %}grado={{ f.grado }}&{% endif %}{% if f.mes %}mes={{ f.mes }}&{% endif %}{% if f.dificultad %}dificultad={{ f.dificultad }}&{% endif %}pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="boton secundario" href="?{% if f.q %}q={{ f.q }}&{% endif %}{% if f.curso %}curso={{ f.curso }}&{% endif %}{% if f.grado %}grado={{ f.grado }}&{% endif %}{% if f.mes %}mes={{ f.mes }}&{% endif %}{% if f.dificultad %}dificultad={{ f.dificultad }}&{% endif %}pagina={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+</div>
+{% endblock %}

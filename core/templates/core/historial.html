@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block titulo %}Mi historial{% endblock %}
+{% block contenido %}
+<div class="hoja">
+  <p class="eyebrow">Mis respuestas</p>
+  <h1>Historial de ejercicios</h1>
+  <div class="tabla-envoltura">
+  <table>
+    <tr><th>Fecha</th><th>Código</th><th>Materia</th><th>Tema</th><th>Nivel</th><th>Resultado</th></tr>
+    {% for i in pagina %}
+    <tr>
+      <td class="dato">{{ i.creado|date:"d/m/Y H:i" }}</td>
+      <td class="codigo">{{ i.ejercicio.codigo }}</td>
+      <td>{{ i.ejercicio.get_curso_display }}</td>
+      <td>{{ i.ejercicio.subtema }}</td>
+      <td><span class="pastilla n{{ i.dificultad }}">{{ i.dificultad }}/5</span></td>
+      <td>{% if i.correcto %}<span class="ok">Correcto</span>{% else %}<span class="no">Incorrecto</span>{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">Todavía no has resuelto ejercicios. Empieza por <a href="{% url 'panel_alumno' %}">tus materias</a>.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <div class="paginacion">
+    {% if pagina.has_previous %}<a class="boton secundario" href="?pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    {% if pagina.has_next %}<a class="boton secundario" href="?pagina={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

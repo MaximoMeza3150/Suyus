@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+{% block titulo %}Panel del profesor{% endblock %}
+{% block contenido %}
+<div class="hoja">
+  <p class="eyebrow">Panel del profesor</p>
+  <h1>Avance de los alumnos</h1>
+  <div class="marcadores" style="margin-top:1rem">
+    <div class="marcador"><div class="cifra">{{ resumen.alumnos }}</div><div class="rotulo">Alumnos registrados</div></div>
+    <div class="marcador"><div class="cifra">{{ resumen.ejercicios }}</div><div class="rotulo">Ejercicios en el banco</div></div>
+    <div class="marcador"><div class="cifra">{{ resumen.intentos }}</div><div class="rotulo">Respuestas enviadas</div></div>
+    <div class="marcador"><div class="cifra">{{ resumen.porcentaje }}%</div><div class="rotulo">Aciertos del salón</div></div>
+  </div>
+</div>
+
+<div class="hoja">
+  <h2>Alumnos</h2>
+  <p class="apunte">El nivel va del 1 (muy fácil) al 5 (muy difícil). Entre paréntesis, los aciertos seguidos que lleva el alumno en ese nivel.</p>
+  <div class="tabla-envoltura">
+  <table>
+    <tr><th>Alumno</th><th>Grado</th><th>Aritmética</th><th>Álgebra</th><th>Geometría</th><th>Resueltos</th><th>Aciertos</th></tr>
+    {% for f in filas %}
+    <tr>
+      <td><a href="{% url 'detalle_alumno' f.alumno.id %}">{{ f.alumno.get_full_name|default:f.alumno.username }}</a><br>
+          <span class="apunte codigo">{{ f.alumno.username }}</span></td>
+      <td>{{ f.grado }}to</td>
+      {% for clave, nombre, p in f.cursos %}
+        <td>{% if p %}<span class="pastilla n{{ p.dificultad }}">Nivel {{ p.dificultad }}</span> <span class="apunte">({{ p.racha }}/10)</span>{% else %}<span class="apunte">Sin empezar</span>{% endif %}</td>
+      {% endfor %}
+      <td class="dato">{{ f.total }}</td>
+      <td class="dato">{{ f.aciertos }} · {{ f.porcentaje }}%</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">Aún no hay alumnos. <a href="{% url 'crear_alumno' %}">Registra el primero</a>.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p style="margin-top:1rem"><a class="boton" href="{% url 'crear_alumno' %}">Registrar alumno</a>
+  <a class="boton secundario" href="{% url 'banco' %}">Ver banco de ejercicios</a></p>
+</div>
+{% endblock %}
