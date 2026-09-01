@@ -15,6 +15,8 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--archivo", default=str(settings.BASE_DIR / "datos" / "banco.json"))
         parser.add_argument("--semilla", type=int, default=2026)
+        parser.add_argument("--solo-si-vacio", action="store_true",
+                            help="No hace nada si el banco ya tiene ejercicios cargados.")
 
     @transaction.atomic
     def handle(self, *args, **op):
