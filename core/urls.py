@@ -9,6 +9,8 @@ urlpatterns = [
     path("salir/", auth_views.LogoutView.as_view(), name="logout"),
 
     path("", views.inicio, name="inicio"),
+    path("sw.js", views.service_worker, name="service_worker"),
+    path("sin-conexion/", views.offline, name="offline"),
     path("panel/", views.panel_alumno, name="panel_alumno"),
     path("practicar/<str:curso>/", views.practicar, name="practicar"),
     path("historial/", views.historial, name="historial"),

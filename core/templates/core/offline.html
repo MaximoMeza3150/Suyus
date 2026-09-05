@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block titulo %}Sin conexión{% endblock %}
+{% block contenido %}
+<div class="acceso">
+  <div class="hoja">
+    <p class="eyebrow">{{ colegio }}</p>
+    <h1>Sin conexión a internet</h1>
+    <p class="apunte">No se pudo cargar esta página. Revisa tu conexión e inténtalo de nuevo.</p>
+    <button class="boton grande" onclick="location.reload()">Reintentar</button>
+  </div>
+</div>
+{% endblock %}

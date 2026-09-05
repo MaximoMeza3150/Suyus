@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Banco de ejercicios{% endblock %} · {{ colegio }}</title>
   <link rel="stylesheet" href="{% static 'core/estilos.css' %}">
+  <link rel="manifest" href="{% static 'core/manifest.json' %}">
+  <meta name="theme-color" content="#16233a">
+  <link rel="apple-touch-icon" href="{% static 'core/iconos/icon-192.png' %}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Banco">
 </head>
 <body>
 {% if user.is_authenticated %}
@@ -32,5 +38,12 @@
   {% if messages %}{% for m in messages %}<div class="aviso">{{ m }}</div>{% endfor %}{% endif %}
   {% block contenido %}{% endblock %}
 </main>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("{% url 'service_worker' %}");
+    });
+  }
+</script>
 </body>
 </html>
