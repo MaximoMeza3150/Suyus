@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block titulo %}Eliminar profesor{% endblock %}
+{% block contenido %}
+<div class="hoja" style="max-width:520px">
+  <p class="eyebrow">Gestión de personal</p>
+  <h1>¿Eliminar a {{ profesor.get_full_name|default:profesor.username }}?</h1>
+  <p class="apunte">Se borrará su cuenta. Sus alumnos no se eliminan, pero quedarán sin profesor a cargo hasta que se les reasigne uno. Esta acción no se puede deshacer.</p>
+  <form method="post">{% csrf_token %}
+    <button class="boton" type="submit" style="background:var(--error);border-color:var(--error)">Sí, eliminar</button>
+    <a class="boton secundario" href="{% url 'panel_profesores' %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

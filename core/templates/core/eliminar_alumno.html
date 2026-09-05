@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block titulo %}Eliminar alumno{% endblock %}
+{% block contenido %}
+<div class="hoja" style="max-width:520px">
+  <p class="eyebrow">Gestión de alumnos</p>
+  <h1>¿Eliminar a {{ alumno.get_full_name|default:alumno.username }}?</h1>
+  <p class="apunte">Se borrará su cuenta, su progreso y todo su historial de respuestas. Esta acción no se puede deshacer.</p>
+  <form method="post">{% csrf_token %}
+    <button class="boton" type="submit" style="background:var(--error);border-color:var(--error)">Sí, eliminar</button>
+    <a class="boton secundario" href="{% url 'detalle_alumno' alumno.id %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

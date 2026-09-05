@@ -18,7 +18,16 @@
   <div class="contenido">
     <div class="marca">Banco de ejercicios<span>{{ colegio }} · {{ ugel }} · {{ anio_lectivo }}</span></div>
     <nav>
-      {% if es_profesor %}
+      {% if es_admin %}
+        <a href="{% url 'panel_colegios' %}">Colegios</a>
+        <a href="{% url 'panel_profesores' %}">Profesores</a>
+        <a href="{% url 'panel_profesor' %}">Alumnos</a>
+        <a href="{% url 'banco' %}">Ejercicios</a>
+      {% elif es_director %}
+        <a href="{% url 'panel_profesores' %}">Profesores</a>
+        <a href="{% url 'panel_profesor' %}">Alumnos</a>
+        <a href="{% url 'banco' %}">Ejercicios</a>
+      {% elif es_profesor %}
         <a href="{% url 'panel_profesor' %}">Alumnos</a>
         <a href="{% url 'banco' %}">Ejercicios</a>
         <a href="{% url 'crear_alumno' %}">Nuevo alumno</a>

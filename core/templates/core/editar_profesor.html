@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+{% block titulo %}Editar profesor{% endblock %}
+{% block contenido %}
+<div class="hoja" style="max-width:520px">
+  <p class="eyebrow">Gestión de personal</p>
+  <h1>Editar a {{ profesor.get_full_name|default:profesor.username }}</h1>
+  <p class="apunte">Deja la contraseña en blanco si no quieres cambiarla.</p>
+  <form method="post" class="vertical">{% csrf_token %}
+    {% for campo in form %}
+      <div>
+        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo }}
+        {% if campo.errors %}<p class="errores">{{ campo.errors|striptags }}</p>{% endif %}
+      </div>
+    {% endfor %}
+    <div>
+      <button class="boton" type="submit">Guardar cambios</button>
+      <a class="boton secundario" href="{% url 'panel_profesores' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

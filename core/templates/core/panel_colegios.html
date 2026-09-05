@@ -1,0 +1,37 @@
+{% extends "core/base.html" %}
+{% block titulo %}Colegios{% endblock %}
+{% block contenido %}
+<div class="hoja">
+  <p class="eyebrow">Panel de administración</p>
+  <h1>Colegios</h1>
+  <div class="tabla-envoltura">
+  <table>
+    <tr><th>Nombre</th><th>UGEL</th><th>Directores</th><th>Profesores</th><th>Alumnos</th><th>Estado</th><th></th></tr>
+    {% for c in colegios %}
+    <tr>
+      <td>{{ c.nombre }}</td>
+      <td class="apunte">{{ c.ugel|default:"—" }}</td>
+      <td class="dato">{{ c.num_directores }}</td>
+      <td class="dato">{{ c.num_profesores }}</td>
+      <td class="dato">{{ c.num_alumnos }}</td>
+      <td>
+        {% if c.activo %}<span class="ok">Habilitado</span>{% else %}<span class="no">Deshabilitado</span>{% endif %}
+      </td>
+      <td>
+        <a class="apunte" href="{% url 'editar_colegio' c.id %}">Editar</a>
+        <form method="post" action="{% url 'alternar_colegio' c.id %}" style="display:inline">{% csrf_token %}
+          <button type="submit" class="apunte" style="background:none;border:none;padding:0;text-decoration:underline;cursor:pointer;color:inherit;font:inherit">
+            {% if c.activo %}Deshabilitar{% else %}Habilitar{% endif %}
+          </button>
+        </form>
+        <a class="apunte" href="{% url 'eliminar_colegio' c.id %}">Eliminar</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">Aún no hay colegios. <a href="{% url 'crear_colegio' %}">Registra el primero</a>.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p style="margin-top:1rem"><a class="boton" href="{% url 'crear_colegio' %}">Registrar colegio</a></p>
+</div>
+{% endblock %}

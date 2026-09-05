@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% block titulo %}Editar colegio{% endblock %}
+{% block contenido %}
+<div class="hoja" style="max-width:520px">
+  <p class="eyebrow">Panel de administración</p>
+  <h1>Editar {{ colegio.nombre }}</h1>
+  <form method="post" class="vertical">{% csrf_token %}
+    {% for campo in form %}
+      <div>
+        {% if campo.name == "activo" %}
+          <label for="{{ campo.id_for_label }}">{{ campo }} {{ campo.label }}</label>
+        {% else %}
+          <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+          {{ campo }}
+        {% endif %}
+        {% if campo.errors %}<p class="errores">{{ campo.errors|striptags }}</p>{% endif %}
+      </div>
+    {% endfor %}
+    <div>
+      <button class="boton" type="submit">Guardar cambios</button>
+      <a class="boton secundario" href="{% url 'panel_colegios' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

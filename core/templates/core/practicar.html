@@ -46,7 +46,9 @@
 
     <div class="veredicto {% if correcto %}bien{% else %}mal{% endif %}">
       {% if correcto %}<strong>¡Correcto!</strong> Llevas {{ progreso.racha }} de {{ meta }} seguidos en este nivel.
-      {% else %}<strong>Esta vez no.</strong> El contador de seguidos vuelve a cero, pero puedes intentarlo con el siguiente ejercicio.{% endif %}
+      {% else %}<strong>Esta vez no.</strong> El contador de seguidos vuelve a cero, pero puedes intentarlo con el siguiente ejercicio.
+      {% if mensaje_apoyo %}<p class="apoyo">💪 {{ mensaje_apoyo }}</p>{% endif %}
+      {% endif %}
       <div class="solucion">
         <div class="titulo">Cómo se resuelve</div>
         <div>{{ ejercicio.solucion }}</div>

@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+{% block titulo %}Profesores{% endblock %}
+{% block contenido %}
+<div class="hoja">
+  <p class="eyebrow">Gestión de personal</p>
+  <h1>Profesores y directores</h1>
+  <div class="tabla-envoltura">
+  <table>
+    <tr><th>Nombre</th><th>Usuario</th><th>Rol</th>{% if mostrar_colegio %}<th>Colegio</th>{% endif %}<th>Alumnos a cargo</th><th></th></tr>
+    {% for p in profesores %}
+    <tr>
+      <td>{{ p.get_full_name|default:p.username }}</td>
+      <td class="codigo">{{ p.username }}</td>
+      <td>{{ p.perfil.get_rol_display }}</td>
+      {% if mostrar_colegio %}<td class="apunte">{{ p.perfil.colegio|default:"—" }}</td>{% endif %}
+      <td class="dato">{{ p.num_alumnos }}</td>
+      <td>
+        <a class="apunte" href="{% url 'editar_profesor' p.id %}">Editar</a>
+        <a class="apunte" href="{% url 'eliminar_profesor' p.id %}">Eliminar</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="{% if mostrar_colegio %}6{% else %}5{% endif %}">Aún no hay profesores. <a href="{% url 'crear_profesor' %}">Registra el primero</a>.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p style="margin-top:1rem"><a class="boton" href="{% url 'crear_profesor' %}">Registrar profesor</a></p>
+</div>
+{% endblock %}
