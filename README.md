@@ -40,19 +40,16 @@ python manage.py runserver
 
 Abre <http://127.0.0.1:8000/> en el navegador.
 
-> El proyecto ya incluye `db.sqlite3` con los **6 000 ejercicios cargados** y los
-> usuarios de prueba, así que no hace falta ningún paso adicional.
+### Primer usuario
 
-### Cuentas de prueba
+La aplicación no trae cuentas de prueba. Crea tu administrador con:
 
-| Rol | Usuario | Contraseña |
-|---|---|---|
-| Profesora | `profesora` | `chincheros2026` |
-| Alumno de 5to | `alumno5` | `chincheros2026` |
-| Alumno de 6to | `alumno6` | `chincheros2026` |
-| Administrador (`/admin/`) | `admin` | `admin2026` |
+```bash
+python manage.py createsuperuser
+```
 
-**Cambia estas contraseñas antes de usar la aplicación con alumnos reales.**
+Con ese usuario entras a `/admin/` y creas al director y a los profesores; cada
+profesor registra a sus alumnos desde su panel.
 
 ## 3. Reconstruir la base desde cero
 
@@ -61,10 +58,8 @@ Si borras `db.sqlite3` o quieres empezar limpio:
 ```bash
 python manage.py migrate          # crea las tablas
 python manage.py cargar_banco     # carga datos/banco.json (6 000 ejercicios + alternativas)
-python manage.py crear_demo       # crea profesora, alumnos de prueba y el usuario admin
+python manage.py createsuperuser  # crea tu usuario administrador
 ```
-
-Para crear tu propio administrador: `python manage.py createsuperuser`.
 
 ## 4. Pruebas automáticas
 
@@ -81,7 +76,7 @@ seguidos, que un error reinicie la racha y que solo se sirvan ejercicios de su g
 banco_web/
 ├── manage.py
 ├── requirements.txt
-├── db.sqlite3                  ← base ya cargada (6 000 ejercicios + usuarios demo)
+├── db.sqlite3                  ← base ya cargada (solo en tu PC; en Render se usa PostgreSQL)
 ├── datos/
 │   └── banco.json              ← banco original (fuente para cargar_banco)
 ├── config/                     ← configuración del proyecto
@@ -94,8 +89,7 @@ banco_web/
     ├── alternativas.py         ← genera las 5 opciones de cada ejercicio
     ├── tests.py
     ├── management/commands/
-    │   ├── cargar_banco.py
-    │   └── crear_demo.py
+    │   └── cargar_banco.py
     ├── templates/core/         ← plantillas HTML
     └── static/core/estilos.css ← hoja de estilos (sin dependencias externas)
 ```

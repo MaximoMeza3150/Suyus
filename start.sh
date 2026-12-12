@@ -6,5 +6,4 @@ set -o errexit
 
 python manage.py migrate --no-input
 python manage.py cargar_banco --solo-si-vacio
-python manage.py crear_demo
 gunicorn config.wsgi:application --bind 0.0.0.0:$PORT

@@ -193,8 +193,6 @@ input:focus, select:focus, .boton:focus-visible, a:focus-visible {
 .acceso { max-width: 430px; margin: 3.5rem auto; }
 .acceso .hoja { padding: 1.6rem; }
 .acceso h1 { font-size: 1.6rem; }
-.pistas { font-size: .82rem; color: var(--tinta-suave); border-top: 1px dashed var(--linea); margin-top: 1.2rem; padding-top: .8rem; }
-.pistas code { background: #eef2f9; padding: .05rem .3rem; border-radius: 4px; }
 
 .aviso { border: 2px solid var(--ambar); background: #fff7e6; border-radius: 8px; padding: .7rem 1rem; margin-bottom: 1rem; }
 .paginacion { display: flex; gap: .5rem; align-items: center; margin-top: 1rem; font-size: .9rem; }
