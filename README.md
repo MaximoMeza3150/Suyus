@@ -104,6 +104,9 @@ banco_web/
 | Nombre del colegio, UGEL y año | `config/settings.py` → `COLEGIO`, `UGEL`, `ANIO_LECTIVO` |
 | Porcentaje bajo el cual un tema es «para reforzar» (60) | `core/temas.py` → `UMBRAL_DEBIL` |
 | Mínimo de ejercicios para mostrar el % de un tema (3) | `core/temas.py` → `MIN_INTENTOS` |
+| Parámetros del dominio bayesiano (inicial 0.30, aprender 0.10, adivinar 0.20, descuido 0.10) y «Lo dominas» (85) | `core/dominio.py` |
+| Mapa de prerrequisitos entre temas (causa raíz) | `core/prerrequisitos.py` |
+| Proporción de ejercicios del tema sugerido al practicar (0.7) | `core/views.py` → `PROPORCION_SUGERIDO` |
 | Colores e íconos de cada materia | `core/models.py` → `COLORES`, `ICONOS` |
 | Diseño general | `core/static/core/estilos.css` |
 

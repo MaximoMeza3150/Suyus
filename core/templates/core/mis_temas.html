@@ -3,11 +3,53 @@
 {% block contenido %}
 <div class="hoja">
   <p class="eyebrow">Hola, {{ user.first_name|default:user.username }} · {{ perfil.grado }}to grado {{ perfil.seccion }}</p>
-  <h1>Mis temas: ¿dónde estoy fuerte y qué debo reforzar?</h1>
-  <p class="apunte">El gráfico muestra tu porcentaje de aciertos en cada tema del año. Mientras más lejos del centro, mejor.
-    Los puntos rojos (zona rosada, menos de {{ umbral }}%) son los temas que te conviene practicar.</p>
+  <h1>Mis temas: ¿cuánto domino cada uno?</h1>
+  <p class="apunte">El <strong>dominio</strong> es qué tan seguro está el sistema de que ya aprendiste el tema.
+    Sube cuando respondes bien y baja si fallas, y cuentan más tus respuestas recientes que las antiguas.</p>
 </div>
 <div class="hoja">
-  {% include "core/_mapa_temas.html" with modo="alumno" %}
+<div class="mapa-temas">
+  {% for m in materias %}<input type="radio" name="materia-mapa" id="m-{{ m.clave }}" {% if forloop.first %}checked{% endif %}>{% endfor %}
+  <div class="pestanas" role="tablist">
+    {% for m in materias %}<label class="pestana" for="m-{{ m.clave }}" style="--c: {{ m.color }}">{{ m.nombre }}</label>{% endfor %}
+  </div>
+  <div class="paneles">
+    {% for m in materias %}
+    <div class="panel-materia dos-columnas p-{{ m.clave }}">
+      <div>
+        {{ m.grafico }}
+        <div class="leyenda">
+          <span><i style="border-color: {{ m.color }}"></i>Mi dominio</span>
+          <span><i class="punteada" style="border-color: #5a6b85"></i>Promedio del aula</span>
+          <span><i class="punteada" style="border-color: #e7a29c"></i>Meta mínima {{ umbral }}%</span>
+        </div>
+        <p class="apunte chico" style="text-align:center;margin-top:.3rem">Cada eje es el tema de un mes del sílabus (el mes aparece en letra pequeña bajo su nombre).</p>
+      </div>
+      <div>
+        <h3 style="margin-top:0">{{ m.nombre }}, tema por tema</h3>
+        {% for t in m.temas %}
+          {% if t.dominio is None %}
+          <div class="dom sin-datos">
+            <div><strong>{{ t.tema }}</strong> <span class="apunte chico">· {{ t.mes|lower }}</span></div>
+            <div class="apunte chico" style="grid-column: span 2">{% if t.total %}{{ t.total }} de {{ min_intentos }} ejercicios{% else %}aún no practicas{% endif %}</div>
+          </div>
+          {% else %}
+          <div class="dom">
+            <div><strong>{{ t.tema }}</strong> <span class="est {{ t.estado }}">{{ t.nombre_estado }}</span><br>
+              <span class="apunte chico">tema de {{ t.mes|lower }}</span>
+              {% if t.cambio > 0 %}<span class="cambio sube">▲ {{ t.cambio }} esta semana</span>{% elif t.cambio < 0 %}<span class="cambio baja">▼ {% widthratio t.cambio 1 -1 %} esta semana</span>{% endif %}
+              {% if t.estado != "domina" %}<br><a class="chico" href="{% url 'practicar' m.clave %}?mes={{ t.mes_num }}">Practicar este tema →</a>{% endif %}
+            </div>
+            <div class="barra-dom"><b class="{{ t.estado }}" style="width: {{ t.dominio }}%"></b></div>
+            <div class="pct {{ t.estado }}">{{ t.dominio }}%</div>
+          </div>
+          {% endif %}
+        {% endfor %}
+        <div class="nota">🟢 <strong>Lo dominas</strong>: {{ umbral_domina }}% o más · 🟡 <strong>En camino</strong>: {{ umbral }}% a {{ umbral_domina|add:"-1" }}% · 🔴 <strong>Aún no</strong>: menos de {{ umbral }}%</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
 </div>
 {% endblock %}

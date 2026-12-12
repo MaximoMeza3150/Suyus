@@ -10,6 +10,23 @@
     <div class="marcador"><div class="cifra">{{ aciertos }}</div><div class="rotulo">Respuestas correctas</div></div>
     <div class="marcador"><div class="cifra">{{ porcentaje }}%</div><div class="rotulo">Aciertos</div></div>
   </div>
+  {% if principal %}
+  <div class="recom">
+    <div class="ico" aria-hidden="true">🎯</div>
+    <div style="flex:1;min-width:240px">
+      <p class="eyebrow" style="margin:0">Tu siguiente paso recomendado</p>
+      <h2>{{ principal.materia }} · {{ principal.tema }}</h2>
+      <p class="apunte" style="margin:0">
+        {% if principal.tipo == "nuevo" %}Empieza este tema nuevo.{% else %}Tu dominio en este tema es <strong>{{ principal.dominio }}%</strong>.{% endif %}
+        {{ principal.razon }}
+      </p>
+    </div>
+    <div class="acciones">
+      <a class="boton" href="{% url 'practicar' principal.curso %}?mes={{ principal.mes_num }}">Empezar ahora</a>
+      <a class="boton secundario" href="{% url 'mis_temas' %}">Ver mis temas</a>
+    </div>
+  </div>
+  {% endif %}
 </div>
 
 <div class="materias">
@@ -24,6 +41,13 @@
       <p class="apunte" style="margin:.2rem 0 .35rem">Seguidos sin fallar: <strong>{{ t.progreso.racha }} de {{ meta }}</strong></p>
       <div class="casillas">{% for c in t.progreso.racha|casillas %}<i class="{% if c %}lleno{% endif %}"></i>{% endfor %}</div>
     </div>
+    {% if t.sugerido %}
+    <div>
+      <p class="apunte" style="margin:.2rem 0 .25rem">Te sugerimos:</p>
+      <a class="sig" href="{% url 'practicar' t.clave %}?mes={{ t.sugerido.mes_num }}">➜ {{ t.sugerido.tema }}{% if t.sugerido.dominio is not None %} · {{ t.sugerido.dominio }}%{% endif %}</a>
+      <p class="apunte chico" style="margin:.3rem 0 0">{{ t.sugerido.razon }}</p>
+    </div>
+    {% endif %}
     <p class="apunte">
       {{ t.progreso.resueltos }} resueltos · {{ t.progreso.aciertos }} correctos ({{ t.progreso.porcentaje }}%)<br>
       {{ t.disponibles }} ejercicios disponibles en este nivel

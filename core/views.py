@@ -15,12 +15,18 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 
 from .forms import AlumnoForm, ColegioForm, EditarAlumnoForm, EditarProfesorForm, ProfesorForm
+from .dominio import (UMBRAL_CAMINO, UMBRAL_DOMINA, causas_raiz, dominios, sugerencia_principal,
+                      sugerencias)
 from .temas import MIN_INTENTOS, UMBRAL_DEBIL, companeros_de, mapa_de_temas
 from .models import (CURSOS, COLORES, ICONOS, MENSAJES_APOYO, NIVELES,
                      RACHA_MINIMA_PARA_ANIMO, Colegio, Ejercicio, Intento, Perfil, Progreso)
 
 NOMBRE_CURSO = dict(CURSOS)
 NOMBRE_NIVEL = dict(NIVELES)
+
+# Al practicar sin elegir mes, proporción de ejercicios que salen del tema sugerido
+# (el resto sale de cualquier tema, para repasar lo que ya se domina).
+PROPORCION_SUGERIDO = 0.7
 
 
 # --------------------------------------------------------------------- utilidades
@@ -110,11 +116,12 @@ def panel_alumno(request):
     if perfil.rol != Perfil.ALUMNO:
         return redirect("inicio")
     tarjetas = []
+    sugs = sugerencias(dominios(request.user, perfil.grado), perfil.grado)
     for clave, nombre in CURSOS:
         prog, _ = Progreso.objects.get_or_create(alumno=request.user, curso=clave)
         tarjetas.append({
             "clave": clave, "nombre": nombre, "color": COLORES[clave], "icono": ICONOS[clave],
-            "progreso": prog,
+            "progreso": prog, "sugerido": sugs.get(clave),
             "disponibles": Ejercicio.objects.filter(curso=clave, grado=perfil.grado,
                                                     dificultad=prog.dificultad).count(),
         })
@@ -123,7 +130,8 @@ def panel_alumno(request):
     return render(request, "core/panel_alumno.html", {
         "tarjetas": tarjetas, "perfil": perfil, "total": total, "aciertos": aciertos,
         "porcentaje": round(100 * aciertos / total) if total else 0,
-        "meta": settings.ACIERTOS_PARA_SUBIR,
+        "meta": settings.ACIERTOS_PARA_SUBIR, "principal": sugerencia_principal(sugs),
+        "umbral_camino": UMBRAL_CAMINO, "umbral_domina": UMBRAL_DOMINA,
     })
 
 
@@ -193,7 +201,15 @@ def practicar(request, curso):
         })
         return render(request, "core/practicar.html", contexto)
 
-    ejercicio = _elegir_ejercicio(request.user, perfil, prog, mes_num)
+    ejercicio = None
+    if mes_num is None and random.random() < PROPORCION_SUGERIDO:
+        sugerido = sugerencias(dominios(request.user, perfil.grado), perfil.grado).get(curso)
+        if sugerido:
+            ejercicio = _elegir_ejercicio(request.user, perfil, prog, sugerido["mes_num"])
+            if ejercicio is not None:
+                contexto["sugerido"] = sugerido
+    if ejercicio is None:
+        ejercicio = _elegir_ejercicio(request.user, perfil, prog, mes_num)
     if ejercicio is None:
         messages.warning(request, "No hay ejercicios para ese filtro. Se muestran todos los meses.")
         ejercicio = _elegir_ejercicio(request.user, perfil, prog, None)
@@ -306,9 +322,15 @@ def detalle_alumno(request, alumno_id):
     for s in por_subtema:
         s["pct"] = round(100 * s["ok"] / s["total"]) if s["total"] else 0
     materias = mapa_de_temas(alumno, alumno.perfil.grado, companeros_de(alumno))
+    doms = dominios(alumno, alumno.perfil.grado)
     return render(request, "core/detalle_alumno.html", {
         "alumno": alumno, "progresos": progresos, "pagina": pag, "por_subtema": por_subtema,
         "materias": materias, "umbral": UMBRAL_DEBIL, "min_intentos": MIN_INTENTOS,
+        "causas": causas_raiz(doms, alumno.perfil.grado),
+        "dominio_por_materia": [(nombre, sorted((f for f in doms.values() if f["curso"] == clave),
+                                                key=lambda f: f["mes_num"]))
+                                for clave, nombre in CURSOS],
+        "umbral_domina": UMBRAL_DOMINA,
     })
 
 

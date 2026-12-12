@@ -19,6 +19,59 @@
   {% include "core/_mapa_temas.html" with modo="profesor" nombre=alumno.get_full_name|default:alumno.username %}
 </div>
 
+<div class="hoja">
+  <h2>🔎 ¿Por qué le cuesta? Causa raíz</h2>
+  <p class="apunte">La app sigue el mapa de prerrequisitos hacia atrás desde cada tema débil (dominio menor a {{ umbral }}%) hasta encontrar el primero que no está dominado. Ahí conviene empezar.</p>
+  {% for g in causas %}{% if g.cadenas %}
+    <h3 style="color: {{ g.color }}">{{ g.nombre }}</h3>
+    {% for c in g.cadenas %}
+    <div class="cadena">
+      {% for b in c.base_ok %}
+        <div class="eslabon ok"><div class="t">{{ b.tema }}</div><div class="apunte chico">tema de {{ b.mes|lower }}{% if b.curso != c.raiz.curso %} · {{ b.materia }}{% endif %}</div><div class="p">{{ b.dominio }}%</div></div>
+        <div class="flecha">{% if forloop.last %}➜{% else %}+{% endif %}</div>
+      {% endfor %}
+      {% for p in c.pasos %}
+        <div class="eslabon{% if forloop.first %} raiz{% endif %}">
+          {% if forloop.first %}<span class="sello">EMPEZAR AQUÍ</span>{% endif %}
+          <div class="t">{{ p.tema }}</div>
+          <div class="apunte chico">tema de {{ p.mes|lower }}{% if p.curso != g.clave %} · {{ p.materia }}{% endif %}</div>
+          <div class="p">{{ p.dominio }}%</div>
+          <div class="apunte chico">aciertos {{ p.aciertos }}% · {{ p.total }} ejercicios</div>
+        </div>
+        {% if not forloop.last %}<div class="flecha">➜</div>{% endif %}
+      {% endfor %}
+    </div>
+    <p style="margin:.2rem 0 1rem"><strong>Sugerencia:</strong> {{ c.sugerencia }}</p>
+    {% endfor %}
+    {% if g.ocultas %}<p class="apunte chico">Y {{ g.ocultas }} tema{{ g.ocultas|pluralize }} débil{{ g.ocultas|pluralize:"es" }} más en {{ g.nombre }} (ver la tabla de abajo).</p>{% endif %}
+  {% endif %}{% endfor %}
+  {% if not causas.0.cadenas and not causas.1.cadenas and not causas.2.cadenas %}
+    <p class="apunte">No hay temas débiles con datos suficientes. ¡Buen trabajo!</p>
+  {% endif %}
+</div>
+
+<div class="hoja">
+  <h2>Aciertos y dominio por tema</h2>
+  <p class="apunte">Los <strong>aciertos</strong> cuentan todas las respuestas por igual. El <strong>dominio</strong> pesa más lo reciente y descuenta las adivinadas (con 5 opciones, 1 de cada 5 se acierta al azar).
+    Lo dominas: {{ umbral_domina }}% o más · En camino: {{ umbral }}% a {{ umbral_domina|add:"-1" }}% · Aún no: menos de {{ umbral }}%.</p>
+  <div class="tabla-envoltura">
+  <table>
+    <tr><th>Tema</th><th>Mes</th><th>Ejercicios</th><th>Aciertos</th><th>Dominio</th><th>Estado</th></tr>
+    {% for nombre, filas in dominio_por_materia %}
+      <tr><th colspan="6" style="background:#f4f7fc">{{ nombre }}</th></tr>
+      {% for t in filas %}
+      <tr>
+        <td>{{ t.tema }}</td><td class="apunte chico">{{ t.mes }}</td><td class="dato">{{ t.total }}</td>
+        <td class="dato">{% if t.aciertos is not None %}{{ t.aciertos }}%{% else %}—{% endif %}</td>
+        <td class="dato {% if t.estado == 'no' %}no-domina{% else %}{{ t.estado }}{% endif %}" style="font-weight:bold">{% if t.dominio is not None %}{{ t.dominio }}%{% else %}—{% endif %}</td>
+        <td><span class="est {{ t.estado }}">{{ t.nombre_estado }}</span></td>
+      </tr>
+      {% endfor %}
+    {% endfor %}
+  </table>
+  </div>
+</div>
+
 <div class="materias">
   {% for p in progresos %}
   <section class="materia" style="--color: {{ p.color }}">

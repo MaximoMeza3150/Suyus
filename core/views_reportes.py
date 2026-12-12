@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from . import pdf
+from .dominio import UMBRAL_DOMINA, dominio_aula, dominios, materias_con_dominio
 from .models import COLORES, CURSOS, NIVELES, Intento, Perfil
 from .temas import (COLOR_AULA, MIN_INTENTOS, UMBRAL_DEBIL, avance_por_tema, companeros_de,
                     mapa_de_temas, radar_svg, temas_de)
@@ -68,9 +69,11 @@ def mis_temas(request):
     perfil = _perfil(request.user)
     if perfil.rol != Perfil.ALUMNO:
         return redirect("inicio")
-    materias = mapa_de_temas(request.user, perfil.grado, companeros_de(request.user))
+    doms = dominios(request.user, perfil.grado)
+    aula = dominio_aula(companeros_de(request.user), perfil.grado)
     return render(request, "core/mis_temas.html", {
-        "materias": materias, "perfil": perfil, "umbral": UMBRAL_DEBIL, "min_intentos": MIN_INTENTOS,
+        "materias": materias_con_dominio(doms, aula), "perfil": perfil, "umbral": UMBRAL_DEBIL,
+        "min_intentos": MIN_INTENTOS, "umbral_domina": UMBRAL_DOMINA,
     })
 
 

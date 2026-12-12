@@ -28,6 +28,7 @@
   <a class="boton" href="{% url 'panel_alumno' %}">Volver a mis materias</a></div>
 {% else %}
 <div class="hoja" style="--color: {{ color }}">
+  {% if sugerido and not resultado %}<div class="aviso-sugerido">🎯 <strong>Ejercicio sugerido por tu avance:</strong> {{ sugerido.tema }}. {{ sugerido.razon }}</div>{% endif %}
   <p class="eyebrow">{{ ejercicio.mes }} · {{ ejercicio.subtema }} · <span class="codigo">{{ ejercicio.codigo }}</span></p>
   <p class="enunciado">{{ ejercicio.enunciado }}</p>
 

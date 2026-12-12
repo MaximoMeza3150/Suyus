@@ -137,3 +137,51 @@ class PruebasDeReportes(TestCase):
         self.assertEqual([t["mes_num"] for t in prioritarios], [4])
         self.assertEqual((prioritarios[0]["con_dificultad"], prioritarios[0]["con_datos"]), (1, 2))
         self.assertContains(r, "Temas prioritarios para reforzar con toda el aula")
+
+
+class PruebasDeDominio(TestCase):
+    """Dominio bayesiano por tema, causa raíz y tema sugerido."""
+
+    def setUp(self):
+        PruebasDeReportes.setUp(self)
+
+    def test_regla_de_bayes(self):
+        from .dominio import actualizar
+        self.assertAlmostEqual(actualizar(0.3, True), 0.693, places=3)
+        self.assertAlmostEqual(actualizar(0.3, False), 0.146, places=3)
+
+    def test_dominio_del_alumno(self):
+        from .dominio import dominios
+        d = dominios(self.ana, 5)
+        self.assertEqual(d["ARI-03"]["estado"], "domina")   # 4 aciertos y 1 descuido
+        self.assertEqual(d["ARI-04"]["estado"], "no")       # 1 de 5
+        self.assertEqual(d["ARI-04"]["aciertos"], 20)
+        self.assertIsNone(d["ARI-05"]["dominio"])           # solo 2 intentos
+
+    def _fila(self, cod, dominio):
+        return {"codigo": cod, "curso": "Aritmetica", "materia": "Aritmética", "color": "#000",
+                "mes_num": int(cod[-2:]), "mes": "m", "tema": "Tema %s" % cod, "total": 5, "ok": 1,
+                "aciertos": 20, "dominio": dominio, "estado": "no" if dominio < 60 else "domina"}
+
+    def test_causa_raiz_y_sugerencia(self):
+        from .dominio import causas_raiz, sugerencias
+        doms = {c: self._fila(c, v) for c, v in
+                [("ARI-06", 90), ("ARI-07", 20), ("ARI-08", 30), ("ARI-09", 25)]}
+        aritmetica = causas_raiz(doms, 5)[0]
+        self.assertEqual(len(aritmetica["cadenas"]), 1)
+        cadena = aritmetica["cadenas"][0]
+        self.assertEqual([p["codigo"] for p in cadena["pasos"]], ["ARI-07", "ARI-08", "ARI-09"])
+        self.assertIn("repasar Tema ARI-07", cadena["sugerencia"])
+        sug = sugerencias(doms, 5)["Aritmetica"]
+        self.assertEqual(sug["codigo"], "ARI-07")
+        self.assertEqual(sug["tipo"], "refuerzo")
+
+    def test_pantallas(self):
+        self.client.login(username="ana", password="clave1234")
+        self.assertContains(self.client.get(reverse("panel_alumno")), "Tu siguiente paso")
+        self.assertContains(self.client.get(reverse("mis_temas")), "Lo dominas")
+        self.assertEqual(self.client.get(reverse("practicar", args=["Aritmetica"])).status_code, 200)
+        self.client.login(username="profe", password="clave1234")
+        r = self.client.get(reverse("detalle_alumno", args=[self.ana.id]))
+        self.assertContains(r, "Causa raíz")
+        self.assertContains(r, "Aciertos y dominio por tema")
