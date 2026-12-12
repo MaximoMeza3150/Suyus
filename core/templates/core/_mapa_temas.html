@@ -17,6 +17,7 @@ Variables: materias, umbral, min_intentos, modo ("alumno" o "profesor"), nombre 
           {% if modo != "aula" %}<span><i class="punteada" style="border-color: #5a6b85"></i>Promedio del aula</span>{% endif %}
           <span><i class="punteada" style="border-color: #e7a29c"></i>Meta mínima {{ umbral }}%</span>
         </div>
+        <p class="apunte chico" style="text-align:center;margin-top:.3rem">Cada eje es el tema de un mes del sílabus (el mes aparece en letra pequeña bajo su nombre).</p>
       </div>
       <div>
         {% if modo == "alumno" %}
@@ -34,7 +35,7 @@ Variables: materias, umbral, min_intentos, modo ("alumno" o "profesor"), nombre 
           {% if m.fuertes %}
           <h3 style="color: var(--correcto); margin-top: 1rem">Tus temas fuertes</h3>
           {% for t in m.fuertes|slice:":3" %}
-            <div class="tema-fila fuerte"><strong>{{ t.tema }}</strong><span class="cifra-tema ok">{{ t.pct }}%</span></div>
+            <div class="tema-fila fuerte"><div><strong>{{ t.tema }}</strong> <span class="apunte chico">· tema de {{ t.mes|lower }}</span></div><span class="cifra-tema ok">{{ t.pct }}%</span></div>
           {% endfor %}
           {% endif %}
           {% if m.sin_datos %}

@@ -115,7 +115,7 @@ def mapa_de_temas(alumno, grado, companeros=None):
             "fuertes": sorted((t for t in filas if t["estado"] == "fuerte"), key=lambda t: -t["pct"]),
             "sin_datos": [t for t in filas if t["estado"] == "sin_datos"],
             "series": series, "etiquetas": etiquetas,
-            "grafico": radar_svg(etiquetas, series),
+            "grafico": radar_svg(etiquetas, series, meses=[t["mes"] for t in propio]),
         })
     return materias
 
@@ -128,7 +128,7 @@ def _envolver(texto, ancho=18):
     return lineas
 
 
-def radar_svg(etiquetas, series, tamano=420, fuente=12, ancho_etiqueta=18):
+def radar_svg(etiquetas, series, tamano=420, fuente=12, ancho_etiqueta=18, meses=None):
     """Devuelve un <svg> con el gráfico de araña.
 
     series: lista de {"valores": [pct o None], "color": "#hex", "punteada": bool,
@@ -181,13 +181,16 @@ def radar_svg(etiquetas, series, tamano=420, fuente=12, ancho_etiqueta=18):
         s.append("</text>")
         yv = y0 + len(lineas) * (fuente + 1)
         if principal:
+            mes = ("%s · " % meses[i].lower()) if meses else ""
             if valor is None:
                 s.append('<text x="%.1f" y="%.1f" font-size="%d" text-anchor="%s" fill="#9aa8bd" '
-                         'font-style="italic">sin datos</text>' % (lx, yv, fuente - 1, anc))
+                         'font-style="italic">%ssin datos</text>' % (lx, yv, fuente - 1, anc, escape(mes)))
             else:
-                s.append('<text x="%.1f" y="%.1f" font-size="%d" text-anchor="%s" fill="%s" '
-                         'font-family="Consolas,DejaVu Sans Mono,monospace">%d%%</text>'
-                         % (lx, yv, fuente - 1, anc, COLOR_DEBIL if valor < UMBRAL_DEBIL else "#5a6b85", valor))
+                s.append('<text x="%.1f" y="%.1f" font-size="%d" text-anchor="%s">'
+                         '<tspan fill="#8a9ab3" font-style="italic">%s</tspan>'
+                         '<tspan fill="%s" font-family="Consolas,DejaVu Sans Mono,monospace">%d%%</tspan></text>'
+                         % (lx, yv, fuente - 1, anc, escape(mes),
+                            COLOR_DEBIL if valor < UMBRAL_DEBIL else "#5a6b85", valor))
     for serie in series:
         pts = [punto(i, v) for i, v in enumerate(serie["valores"]) if v is not None]
         if len(pts) >= 2:

@@ -61,7 +61,7 @@ def _estilo_tabla(extra=()):
 
 
 # --------------------------------------------------------------------- gráfico de araña
-def radar(etiquetas, series, ancho=100 * mm):
+def radar(etiquetas, series, ancho=100 * mm, meses=None):
     """Dibuja el gráfico de araña como un Drawing de ReportLab."""
     n = len(etiquetas)
     alto = ancho * 0.95
@@ -105,7 +105,8 @@ def radar(etiquetas, series, ancho=100 * mm):
             d.add(String(lx, ly - j * 6.5, linea, fontName="Helvetica-Bold", fontSize=5.6,
                          fillColor=TINTA if valor is not None else colors.HexColor("#9aa8bd"),
                          textAnchor=anc))
-        texto = "sin datos" if valor is None else "%d%%" % valor
+        mes = ("%s · " % meses[i].lower()) if meses else ""
+        texto = mes + ("sin datos" if valor is None else "%d%%" % valor)
         color = colors.HexColor("#9aa8bd") if valor is None else (ROJO if valor < UMBRAL_DEBIL else SUAVE)
         d.add(String(lx, ly - len(lineas) * 6.5, texto, fontName="Helvetica", fontSize=5.4,
                      fillColor=color, textAnchor=anc))
@@ -179,7 +180,7 @@ def reporte_alumno(datos, encabezado):
 
     h.append(Paragraph("Mapa de temas por materia", E["h2"]))
     h.append(_leyenda("Color: %s · línea gris punteada: promedio del aula · zona rosada: menos de %d%% de "
-                      "aciertos · «sin datos»: menos de %d ejercicios resueltos en ese tema."
+                      "aciertos · bajo cada tema va el mes del sílabus al que pertenece · «sin datos»: menos de %d ejercicios resueltos en ese tema."
                       % (datos["nombre"], datos["umbral"], datos["min_intentos"])))
     h.append(Spacer(1, 4))
     for m in datos["materias"]:
@@ -206,7 +207,8 @@ def _bloque_materia(m, mostrar_aula):
         debiles = sorted((t for t in m["temas"] if t["estado"] == "debil"), key=lambda t: t["pct"])
     if debiles:
         cab = ["Tema para reforzar", "Aciertos"] + (["Aula"] if mostrar_aula else [])
-        filas = [cab] + [[Paragraph(t["tema"], E["normal"]), _pct(t["pct"])] +
+        filas = [cab] + [[Paragraph('%s <font size="7" color="#8a9ab3">(%s)</font>' % (t["tema"], t["mes"].lower()),
+                                    E["normal"]), _pct(t["pct"])] +
                          ([_pct(t.get("aula"))] if mostrar_aula else []) for t in debiles]
         anchos = [45 * mm, 17 * mm] + ([15 * mm] if mostrar_aula else [])
         tabla = Table(filas, colWidths=anchos)
@@ -219,7 +221,7 @@ def _bloque_materia(m, mostrar_aula):
     if sin:
         derecha.append(Spacer(1, 3))
         derecha.append(Paragraph("Sin datos suficientes: %s." % ", ".join(sin), E["chico"]))
-    t = Table([[radar(m["etiquetas"], m["series"]), derecha]], colWidths=[101 * mm, 77 * mm])
+    t = Table([[radar(m["etiquetas"], m["series"], meses=[x["mes"] for x in m["temas"]]), derecha]], colWidths=[101 * mm, 77 * mm])
     t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LINEABOVE", (0, 0), (-1, 0), 0.5, LINEA),
                            ("LEFTPADDING", (0, 0), (-1, -1), 0)]))
     return [t]

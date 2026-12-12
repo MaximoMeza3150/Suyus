@@ -43,7 +43,7 @@
     <table>
       <tr><th>Tema</th><th>Materia</th><th>Aciertos</th></tr>
       {% for t in dificiles %}
-      <tr><td>{{ t.tema }}</td><td style="color: {{ t.color }}; font-weight: 600">{{ t.materia }}</td>
+      <tr><td>{{ t.tema }} <span class="apunte chico">({{ t.mes|lower }})</span></td><td style="color: {{ t.color }}; font-weight: 600">{{ t.materia }}</td>
           <td class="dato {% if t.estado == 'debil' %}no{% endif %}">{{ t.pct }}%</td></tr>
       {% endfor %}
     </table>

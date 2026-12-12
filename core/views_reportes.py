@@ -124,7 +124,7 @@ def _datos_aula(aula):
             "debiles": sorted((t for t in temas if t["estado"] == "debil"), key=lambda t: t["pct"]),
             "grafico": radar_svg([t["tema"] for t in temas],
                                  [{"valores": [t["pct"] for t in temas], "color": COLORES[clave],
-                                   "principal": True}]),
+                                   "principal": True}], meses=[t["mes"] for t in temas]),
             "etiquetas": [t["tema"] for t in temas],
             "series": [{"valores": [t["pct"] for t in temas], "color": COLORES[clave], "principal": True}],
         })
