@@ -20,6 +20,11 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **op):
+        if op["solo_si_vacio"] and Ejercicio.objects.exists():
+            self.stdout.write("El banco ya tiene %d ejercicios, no se vuelve a cargar."
+                              % Ejercicio.objects.count())
+            return
+        
         with open(op["archivo"], encoding="utf-8") as fh:
             datos = json.load(fh)["ejercicios"]
         self.stdout.write("Leídos %d ejercicios del archivo." % len(datos))
