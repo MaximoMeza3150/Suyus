@@ -1,12 +1,32 @@
 """Configuración del proyecto Banco de Ejercicios."""
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Para producción: cambiar la clave y poner DEBUG = False
-SECRET_KEY = "django-inseguro-cambiar-esta-clave-en-produccion-2026"
-DEBUG = True
-ALLOWED_HOSTS = ["*"]
+# En Render existe la variable RENDER; en tu PC no.
+EN_RENDER = "RENDER" in os.environ
+
+# DEBUG: activo en tu PC, apagado en Render (se puede forzar con la variable DEBUG).
+DEBUG = os.environ.get("DEBUG", "False" if EN_RENDER else "True").lower() in ("1", "true", "si", "yes")
+
+# SECRET_KEY: en Render se toma de la variable de entorno SECRET_KEY.
+SECRET_KEY = os.environ.get("SECRET_KEY") or "solo-para-desarrollo-local-no-usar-en-produccion"
+if EN_RENDER and not os.environ.get("SECRET_KEY"):
+    import warnings
+    warnings.warn("Falta la variable SECRET_KEY en Render: se está usando una clave insegura.")
+
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+CSRF_TRUSTED_ORIGINS = []
+_host_render = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if _host_render:
+    ALLOWED_HOSTS.append(_host_render)
+    CSRF_TRUSTED_ORIGINS.append("https://" + _host_render)
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 INSTALLED_APPS = [
     "django.contrib.admin",
