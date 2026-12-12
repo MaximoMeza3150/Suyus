@@ -102,6 +102,8 @@ banco_web/
 | Grados disponibles al registrar un alumno | `core/forms.py` → `AlumnoForm.grado` |
 | Textos de las alternativas evidentemente falsas | `core/alternativas.py` → `ABSURDOS` |
 | Nombre del colegio, UGEL y año | `config/settings.py` → `COLEGIO`, `UGEL`, `ANIO_LECTIVO` |
+| Porcentaje bajo el cual un tema es «para reforzar» (60) | `core/temas.py` → `UMBRAL_DEBIL` |
+| Mínimo de ejercicios para mostrar el % de un tema (3) | `core/temas.py` → `MIN_INTENTOS` |
 | Colores e íconos de cada materia | `core/models.py` → `COLORES`, `ICONOS` |
 | Diseño general | `core/static/core/estilos.css` |
 

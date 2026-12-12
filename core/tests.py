@@ -51,3 +51,80 @@ class PruebasDeNivel(TestCase):
         ej = self._responder(True)
         self.assertEqual(ej.dificultad, 1)
         self.assertEqual(ej.grado, 5)
+
+
+class PruebasDeReportes(TestCase):
+    """Mapa de temas (gráfico de araña), avance del aula y reportes en PDF."""
+
+    def setUp(self):
+        from .models import Colegio, Intento
+        self.colegio = Colegio.objects.create(nombre="I.E. Prueba", ugel="UGEL", activo=True)
+        self.profe = User.objects.create_user("profe", password="clave1234", first_name="Rosa")
+        Perfil.objects.create(usuario=self.profe, rol=Perfil.PROFESOR, colegio=self.colegio)
+        self.otro_profe = User.objects.create_user("otro", password="clave1234")
+        Perfil.objects.create(usuario=self.otro_profe, rol=Perfil.PROFESOR, colegio=self.colegio)
+        ejercicios = {}
+        for mes in (3, 4, 5):
+            for i in range(5):
+                ejercicios[(mes, i)] = Ejercicio.objects.create(
+                    codigo="ARI-5-%02d-%03d" % (mes, i), curso="Aritmetica", grado=5,
+                    periodo="I", mes_num=mes, mes="Mes %d" % mes, unidad="Tema %d" % mes,
+                    subtema="S", dificultad=1, nivel="Muy fácil", enunciado="e", respuesta="r",
+                    solucion="s", alternativas=["a", "b", "c", "d", "e"], correcta=0)
+        self.ana = User.objects.create_user("ana", password="clave1234", first_name="Ana")
+        self.beto = User.objects.create_user("beto", password="clave1234", first_name="Beto")
+        for u in (self.ana, self.beto):
+            Perfil.objects.create(usuario=u, rol=Perfil.ALUMNO, grado=5, seccion="A",
+                                  colegio=self.colegio, profesor=self.profe)
+        # Ana: tema 3 -> 4 de 5 (80%), tema 4 -> 1 de 5 (20%), tema 5 -> 2 intentos (sin datos)
+        for i in range(5):
+            Intento.objects.create(alumno=self.ana, ejercicio=ejercicios[(3, i)], curso="Aritmetica",
+                                   dificultad=1, elegida=0, correcto=i < 4)
+            Intento.objects.create(alumno=self.ana, ejercicio=ejercicios[(4, i)], curso="Aritmetica",
+                                   dificultad=1, elegida=0, correcto=i < 1)
+            Intento.objects.create(alumno=self.beto, ejercicio=ejercicios[(4, i)], curso="Aritmetica",
+                                   dificultad=1, elegida=0, correcto=True)
+        for i in range(2):
+            Intento.objects.create(alumno=self.ana, ejercicio=ejercicios[(5, i)], curso="Aritmetica",
+                                   dificultad=1, elegida=0, correcto=True)
+
+    def test_calculo_por_tema(self):
+        from .temas import avance_por_tema
+        temas = {t["mes_num"]: t for t in avance_por_tema(self.ana, "Aritmetica", 5)}
+        self.assertEqual(temas[3]["pct"], 80)
+        self.assertEqual(temas[3]["estado"], "fuerte")
+        self.assertEqual(temas[4]["pct"], 20)
+        self.assertEqual(temas[4]["estado"], "debil")
+        self.assertIsNone(temas[5]["pct"])
+        self.assertEqual(temas[5]["estado"], "sin_datos")
+        aula = {t["mes_num"]: t for t in avance_por_tema([self.ana, self.beto], "Aritmetica", 5)}
+        self.assertEqual(aula[4]["pct"], 60)  # 6 de 10
+
+    def test_alumno_ve_sus_temas(self):
+        self.client.login(username="ana", password="clave1234")
+        r = self.client.get(reverse("mis_temas"))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "<svg")
+        self.assertContains(r, "Practicar este tema")
+
+    def test_profesor_ve_ficha_aula_y_reportes(self):
+        self.client.login(username="profe", password="clave1234")
+        self.assertContains(self.client.get(reverse("detalle_alumno", args=[self.ana.id])), "Mapa de temas")
+        self.assertContains(self.client.get(reverse("avance_aula")), "Mapa de temas del aula")
+        self.assertContains(self.client.get(reverse("reporte_alumno", args=[self.ana.id])), "Reporte de avance")
+        self.assertContains(self.client.get(reverse("reporte_aula")), "Reporte de avance del aula")
+        for url in (reverse("reporte_alumno_pdf", args=[self.ana.id]), reverse("reporte_aula_pdf")):
+            r = self.client.get(url)
+            self.assertEqual(r["Content-Type"], "application/pdf")
+            self.assertTrue(r.content.startswith(b"%PDF"))
+
+    def test_otro_profesor_no_ve_el_reporte(self):
+        self.client.login(username="otro", password="clave1234")
+        self.assertEqual(self.client.get(reverse("reporte_alumno", args=[self.ana.id])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("reporte_alumno_pdf", args=[self.ana.id])).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("avance_aula")), "Ana")
+
+    def test_alumno_no_entra_a_reportes(self):
+        self.client.login(username="ana", password="clave1234")
+        self.assertEqual(self.client.get(reverse("avance_aula")).status_code, 302)
+        self.assertEqual(self.client.get(reverse("reporte_alumno_pdf", args=[self.ana.id])).status_code, 302)

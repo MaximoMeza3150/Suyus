@@ -1,0 +1,68 @@
+{% extends "core/base.html" %}
+{% block titulo %}Avance del aula{% endblock %}
+{% block contenido %}
+{% if not aula_sel %}
+<div class="hoja"><h1>Avance del aula</h1><p>Aún no hay alumnos registrados. <a href="{% url 'crear_alumno' %}">Registra el primero</a>.</p></div>
+{% else %}
+<div class="hoja">
+  <p class="eyebrow">Avance del aula</p>
+  <h1>{{ nombre_aula }}</h1>
+  <form method="get" class="filtros" style="margin:.6rem 0 1rem">
+    <div>
+      <label for="aula">Aula</label>
+      <select name="aula" id="aula" onchange="this.form.submit()">
+        {% for a in aulas %}
+        <option value="{{ a.clave }}" {% if a.clave == aula_sel.clave %}selected{% endif %}>{{ a.grado }}to {{ a.seccion|default:"(sin sección)" }}{% if a.colegio and es_admin %} · {{ a.colegio }}{% endif %} ({{ a.alumnos|length }} alumnos)</option>
+        {% endfor %}
+      </select>
+    </div>
+    <noscript><button class="boton secundario" type="submit">Ver</button></noscript>
+    <div class="acciones" style="margin-left:auto">
+      <a class="boton" href="{% url 'reporte_aula' %}?aula={{ aula_sel.clave }}">Ver reporte del aula</a>
+      <a class="boton pdf" href="{% url 'reporte_aula_pdf' %}?aula={{ aula_sel.clave }}">Descargar PDF</a>
+    </div>
+  </form>
+  <div class="marcadores">
+    <div class="marcador"><div class="cifra">{{ resumen.alumnos }}</div><div class="rotulo">Alumnos</div></div>
+    <div class="marcador"><div class="cifra">{{ resumen.respuestas }}</div><div class="rotulo">Respuestas</div></div>
+    <div class="marcador"><div class="cifra">{% if resumen.pct is not None %}{{ resumen.pct }}%{% else %}—{% endif %}</div><div class="rotulo">Aciertos del aula</div></div>
+    <div class="marcador"><div class="cifra" style="color: var(--error)">{{ resumen.debiles }}</div><div class="rotulo">Temas bajo {{ umbral }}%</div></div>
+  </div>
+</div>
+
+<div class="hoja">
+  <h2>Mapa de temas del aula</h2>
+  <p class="apunte">Porcentaje de aciertos de toda el aula en cada tema del año.</p>
+  {% include "core/_mapa_temas.html" with modo="aula" %}
+</div>
+
+<div class="dos-hojas">
+  <div class="hoja">
+    <h2>Temas que más le cuestan al aula</h2>
+    {% if dificiles %}
+    <table>
+      <tr><th>Tema</th><th>Materia</th><th>Aciertos</th></tr>
+      {% for t in dificiles %}
+      <tr><td>{{ t.tema }}</td><td style="color: {{ t.color }}; font-weight: 600">{{ t.materia }}</td>
+          <td class="dato {% if t.estado == 'debil' %}no{% endif %}">{{ t.pct }}%</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="apunte">Todavía no hay suficientes respuestas.</p>{% endif %}
+  </div>
+  <div class="hoja">
+    <h2>Alumnos que necesitan apoyo</h2>
+    <p class="apunte chico">Con 3 o más temas bajo {{ umbral }}%.</p>
+    {% if apoyo %}
+    <table>
+      <tr><th>Alumno</th><th>Temas débiles</th><th></th></tr>
+      {% for f in apoyo %}
+      <tr><td style="min-width:9rem"><a href="{% url 'detalle_alumno' f.alumno.id %}">{{ f.alumno.get_full_name|default:f.alumno.username }}</a></td>
+          <td class="chico"><strong>{{ f.debiles|length }} temas:</strong> {{ f.debiles|slice:":4"|join:", " }}{% if f.debiles|length > 4 %} y {{ f.debiles|length|add:"-4" }} más{% endif %}</td>
+          <td><a class="chico" href="{% url 'reporte_alumno' f.alumno.id %}">Reporte</a></td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="apunte">Ningún alumno tiene 3 o más temas débiles.</p>{% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

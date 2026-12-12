@@ -5,10 +5,18 @@
   <p class="eyebrow">Ficha del alumno · usuario <span class="codigo">{{ alumno.username }}</span></p>
   <h1>{{ alumno.get_full_name|default:alumno.username }}</h1>
   <p class="apunte">{{ alumno.perfil.grado }}to grado · sección {{ alumno.perfil.seccion|default:"—" }}</p>
-  <p style="margin-top:1rem">
+  <p class="acciones" style="margin-top:1rem">
+    <a class="boton" href="{% url 'reporte_alumno' alumno.id %}">Ver reporte</a>
+    <a class="boton pdf" href="{% url 'reporte_alumno_pdf' alumno.id %}">Descargar PDF</a>
     <a class="boton secundario" href="{% url 'editar_alumno' alumno.id %}">Editar datos</a>
     <a class="boton secundario" href="{% url 'eliminar_alumno' alumno.id %}">Eliminar alumno</a>
   </p>
+</div>
+
+<div class="hoja">
+  <h2>Mapa de temas</h2>
+  <p class="apunte">Aciertos de {{ alumno.first_name|default:alumno.username }} en cada tema (color) comparados con el promedio de su aula (línea gris punteada).</p>
+  {% include "core/_mapa_temas.html" with modo="profesor" nombre=alumno.get_full_name|default:alumno.username %}
 </div>
 
 <div class="materias">

@@ -1,0 +1,77 @@
+{% comment %}
+Mapa de temas con pestañas por materia (sin JavaScript).
+Variables: materias, umbral, min_intentos, modo ("alumno" o "profesor"), nombre (del alumno).
+{% endcomment %}
+<div class="mapa-temas">
+  {% for m in materias %}<input type="radio" name="materia-mapa" id="m-{{ m.clave }}" {% if forloop.first %}checked{% endif %}>{% endfor %}
+  <div class="pestanas" role="tablist">
+    {% for m in materias %}<label class="pestana" for="m-{{ m.clave }}" style="--c: {{ m.color }}">{{ m.nombre }}</label>{% endfor %}
+  </div>
+  <div class="paneles">
+    {% for m in materias %}
+    <div class="panel-materia dos-columnas p-{{ m.clave }}">
+      <div>
+        {{ m.grafico }}
+        <div class="leyenda">
+          <span><i style="border-color: {{ m.color }}"></i>{% if modo == "alumno" %}Mis aciertos{% elif modo == "aula" %}Aciertos del aula{% else %}{{ nombre }}{% endif %}</span>
+          {% if modo != "aula" %}<span><i class="punteada" style="border-color: #5a6b85"></i>Promedio del aula</span>{% endif %}
+          <span><i class="punteada" style="border-color: #e7a29c"></i>Meta mínima {{ umbral }}%</span>
+        </div>
+      </div>
+      <div>
+        {% if modo == "alumno" %}
+          <h3 style="color: var(--error)">Temas para reforzar</h3>
+          {% for t in m.debiles %}
+            <div class="tema-fila debil">
+              <div><strong>{{ t.tema }}</strong><br>
+                <span class="apunte chico">Tema de {{ t.mes|lower }}{% if t.aula is not None %} · {{ t.aula }}% el promedio del aula{% endif %}</span></div>
+              <div style="text-align:right"><span class="cifra-tema no">{{ t.pct }}%</span><br>
+                <a class="chico" href="{% url 'practicar' m.clave %}?mes={{ t.mes_num }}">Practicar este tema →</a></div>
+            </div>
+          {% empty %}
+            <p class="apunte">¡Muy bien! No tienes temas por debajo de {{ umbral }}% en {{ m.nombre }}.</p>
+          {% endfor %}
+          {% if m.fuertes %}
+          <h3 style="color: var(--correcto); margin-top: 1rem">Tus temas fuertes</h3>
+          {% for t in m.fuertes|slice:":3" %}
+            <div class="tema-fila fuerte"><strong>{{ t.tema }}</strong><span class="cifra-tema ok">{{ t.pct }}%</span></div>
+          {% endfor %}
+          {% endif %}
+          {% if m.sin_datos %}
+          <p class="apunte chico" style="margin-top:.8rem">Todavía sin datos suficientes (menos de {{ min_intentos }} ejercicios):
+            {% for t in m.sin_datos %}{{ t.tema }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+          {% endif %}
+        {% elif modo == "aula" %}
+          <h3>Aciertos por tema</h3>
+          <table>
+            <tr><th>Tema</th><th>Mes</th><th>Respuestas</th><th>Aciertos</th></tr>
+            {% for t in m.temas %}
+            <tr><td>{{ t.tema }}</td><td class="apunte chico">{{ t.mes }}</td><td class="dato">{{ t.total }}</td>
+              <td class="dato {% if t.estado == 'debil' %}no{% elif t.estado == 'fuerte' %}ok{% endif %}">{% if t.pct is not None %}{{ t.pct }}%{% else %}<span class="apunte">sin datos</span>{% endif %}</td></tr>
+            {% endfor %}
+          </table>
+        {% else %}
+          <h3>Detalle por tema</h3>
+          <div class="tabla-envoltura">
+          <table>
+            <tr><th>Tema</th><th>Alumno</th><th>Aula</th><th>Diferencia</th></tr>
+            {% for t in m.temas %}
+            <tr>
+              <td>{{ t.tema }} <span class="apunte chico">({{ t.mes|slice:":3" }})</span></td>
+              {% if t.pct is None %}
+                <td class="apunte" colspan="3"><em>sin datos ({{ t.total }} resueltos)</em></td>
+              {% else %}
+                <td class="dato {% if t.estado == 'debil' %}no{% else %}ok{% endif %}">{{ t.pct }}%</td>
+                <td class="dato">{% if t.aula is not None %}{{ t.aula }}%{% else %}—{% endif %}</td>
+                <td class="dato {% if t.diferencia is not None and t.diferencia < 0 %}no{% else %}ok{% endif %}">{% if t.diferencia is not None %}{% if t.diferencia > 0 %}+{% endif %}{{ t.diferencia }}{% else %}—{% endif %}</td>
+              {% endif %}
+            </tr>
+            {% endfor %}
+          </table>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>

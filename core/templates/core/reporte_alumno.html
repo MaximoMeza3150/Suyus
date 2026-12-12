@@ -1,0 +1,54 @@
+{% extends "core/base.html" %}
+{% block titulo %}Reporte de {{ nombre }}{% endblock %}
+{% block contenido %}
+<div class="herramientas-reporte">
+  <a class="boton secundario" href="{% url 'detalle_alumno' alumno.id %}">← Volver a la ficha</a>
+  <span class="apunte">El PDF tiene el mismo contenido</span>
+  <a class="boton pdf" href="{% url 'reporte_alumno_pdf' alumno.id %}">Descargar PDF</a>
+</div>
+<div class="a4">
+  <div class="cabecera">
+    <div>
+      <p class="eyebrow" style="margin:0">{{ colegio }} · {{ ugel }}</p>
+      <h1>Reporte de avance en matemática</h1>
+      <div class="apunte">{{ nombre }} · {{ aula }}{% if profesor %} · Prof. {{ profesor.get_full_name|default:profesor.username }}{% endif %}</div>
+    </div>
+    <div class="apunte" style="text-align:right">Generado el<br><strong style="color: var(--tinta)">{{ fecha|date:"d/m/Y" }}</strong></div>
+  </div>
+
+  <h3>Resumen por materia</h3>
+  <table>
+    <tr><th>Materia</th><th>Nivel actual</th><th>Resueltos</th><th>Aciertos</th><th>Promedio del aula</th></tr>
+    {% for r in resumen %}
+    <tr><td style="color: {{ r.color }}; font-weight: 600">{{ r.nombre }}</td><td>{{ r.nivel }} · {{ r.nombre_nivel }}</td>
+        <td class="dato">{{ r.resueltos }}</td><td class="dato">{% if r.pct is not None %}{{ r.pct }}%{% else %}—{% endif %}</td>
+        <td class="dato">{% if r.aula is not None %}{{ r.aula }}%{% else %}—{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h3>Mapa de temas por materia</h3>
+  <p class="apunte chico">Color: {{ nombre }} · gris punteado: promedio del aula · zona rosada: menos de {{ umbral }}% · «sin datos»: menos de {{ min_intentos }} ejercicios resueltos en ese tema.</p>
+  {% for m in materias %}
+  <div class="bloque">
+    <div>{{ m.grafico }}</div>
+    <div>
+      <h3 style="color: {{ m.color }}; margin-top: 0">{{ m.nombre }}</h3>
+      {% if m.debiles %}
+      <table>
+        <tr><th>Tema para reforzar</th><th>Aciertos</th><th>Aula</th></tr>
+        {% for t in m.debiles %}<tr><td>{{ t.tema }}</td><td class="dato no">{{ t.pct }}%</td><td class="dato">{% if t.aula is not None %}{{ t.aula }}%{% else %}—{% endif %}</td></tr>{% endfor %}
+      </table>
+      {% else %}<p class="apunte">Ningún tema por debajo de {{ umbral }}%.</p>{% endif %}
+      {% if m.sin_datos %}<p class="apunte chico" style="margin-top:6px">Sin datos suficientes: {% for t in m.sin_datos %}{{ t.tema }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <h3>Observaciones de la profesora</h3>
+  <div class="observaciones"></div>
+  <div class="firmas">
+    <div>{% if profesor %}Prof. {{ profesor.get_full_name|default:profesor.username }}{% else %}Profesor(a){% endif %}</div>
+    <div>Padre, madre o apoderado</div>
+  </div>
+</div>
+{% endblock %}

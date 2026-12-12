@@ -1,0 +1,60 @@
+{% extends "core/base.html" %}
+{% block titulo %}Reporte del aula{% endblock %}
+{% block contenido %}
+<div class="herramientas-reporte">
+  <a class="boton secundario" href="{% url 'avance_aula' %}?aula={{ aula.clave }}">← Volver al aula</a>
+  <span class="apunte">El PDF tiene el mismo contenido</span>
+  <a class="boton pdf" href="{% url 'reporte_aula_pdf' %}?aula={{ aula.clave }}">Descargar PDF</a>
+</div>
+<div class="a4">
+  <div class="cabecera">
+    <div>
+      <p class="eyebrow" style="margin:0">{{ colegio }} · {{ ugel }}</p>
+      <h1>Reporte de avance del aula</h1>
+      <div class="apunte">{{ nombre_aula }}{% if aula.colegio %} · {{ aula.colegio }}{% endif %}</div>
+    </div>
+    <div class="apunte" style="text-align:right">Generado el<br><strong style="color: var(--tinta)">{{ fecha|date:"d/m/Y" }}</strong></div>
+  </div>
+  <div class="marcadores">
+    <div class="marcador"><div class="cifra">{{ resumen.alumnos }}</div><div class="rotulo">Alumnos</div></div>
+    <div class="marcador"><div class="cifra">{{ resumen.respuestas }}</div><div class="rotulo">Respuestas</div></div>
+    <div class="marcador"><div class="cifra">{% if resumen.pct is not None %}{{ resumen.pct }}%{% else %}—{% endif %}</div><div class="rotulo">Aciertos del aula</div></div>
+    <div class="marcador"><div class="cifra" style="color: var(--error)">{{ resumen.debiles }}</div><div class="rotulo">Temas bajo {{ umbral }}%</div></div>
+  </div>
+
+  <h3>Mapa de temas del aula</h3>
+  {% for m in materias %}
+  <div class="bloque">
+    <div>{{ m.grafico }}</div>
+    <div>
+      <h3 style="color: {{ m.color }}; margin-top: 0">{{ m.nombre }}</h3>
+      {% if m.debiles %}
+      <table>
+        <tr><th>Tema para reforzar</th><th>Aciertos</th></tr>
+        {% for t in m.debiles %}<tr><td>{{ t.tema }}</td><td class="dato no">{{ t.pct }}%</td></tr>{% endfor %}
+      </table>
+      {% else %}<p class="apunte">Ningún tema por debajo de {{ umbral }}%.</p>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <h3>Avance de cada alumno</h3>
+  <table>
+    <tr><th>Alumno</th><th>Aritmética</th><th>Álgebra</th><th>Geometría</th><th>Resueltos</th><th>Aciertos</th><th>Temas débiles</th></tr>
+    {% for f in filas_alumnos %}
+    <tr><td>{{ f.alumno.get_full_name|default:f.alumno.username }}</td>
+      {% for n in f.niveles %}<td><span class="pastilla n{{ n }}">Nivel {{ n }}</span></td>{% endfor %}
+      <td class="dato">{{ f.total }}</td><td class="dato">{% if f.pct is not None %}{{ f.pct }}%{% else %}—{% endif %}</td>
+      <td class="dato {% if f.debiles|length >= 3 %}no{% endif %}">{{ f.debiles|length }}</td></tr>
+    {% endfor %}
+  </table>
+
+  {% if apoyo %}
+  <h3>Alumnos que necesitan apoyo (3 o más temas bajo {{ umbral }}%)</h3>
+  <table>
+    <tr><th>Alumno</th><th>Temas para reforzar</th></tr>
+    {% for f in apoyo %}<tr><td>{{ f.alumno.get_full_name|default:f.alumno.username }}</td><td>{{ f.debiles|join:", " }}</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

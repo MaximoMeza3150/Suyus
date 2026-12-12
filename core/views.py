@@ -15,6 +15,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 
 from .forms import AlumnoForm, ColegioForm, EditarAlumnoForm, EditarProfesorForm, ProfesorForm
+from .temas import MIN_INTENTOS, UMBRAL_DEBIL, companeros_de, mapa_de_temas
 from .models import (CURSOS, COLORES, ICONOS, MENSAJES_APOYO, NIVELES,
                      RACHA_MINIMA_PARA_ANIMO, Colegio, Ejercicio, Intento, Perfil, Progreso)
 
@@ -216,18 +217,23 @@ TITULO_PANEL = {
 }
 
 
+def _alumnos_visibles(user):
+    """Alumnos que el usuario puede ver: el profesor, los suyos; el director, los de su
+    colegio; el administrador, todos."""
+    alumnos = User.objects.filter(perfil__rol=Perfil.ALUMNO).select_related("perfil", "perfil__colegio")
+    if _es_profesor(user):
+        alumnos = alumnos.filter(perfil__profesor=user)
+    elif _es_director(user):
+        alumnos = alumnos.filter(perfil__colegio=user.perfil.colegio)
+    return alumnos.order_by("first_name", "username")
+
+
 @login_required
 def panel_profesor(request):
     if not _gestiona_personas(request.user):
         return redirect("panel_alumno")
     rol = _rol(request.user)
-    alumnos = User.objects.filter(perfil__rol=Perfil.ALUMNO).select_related("perfil", "perfil__colegio")
-    if _es_profesor(request.user):
-        alumnos = alumnos.filter(perfil__profesor=request.user)
-    elif _es_director(request.user):
-        alumnos = alumnos.filter(perfil__colegio=request.user.perfil.colegio)
-    # el administrador ve a todos los alumnos, sin filtrar
-    alumnos = alumnos.order_by("first_name", "username")
+    alumnos = _alumnos_visibles(request.user)
     filas = []
     for a in alumnos:
         progresos = {p.curso: p for p in a.progresos.all()}
@@ -299,8 +305,10 @@ def detalle_alumno(request, alumno_id):
                    .order_by("-total")[:12])
     for s in por_subtema:
         s["pct"] = round(100 * s["ok"] / s["total"]) if s["total"] else 0
+    materias = mapa_de_temas(alumno, alumno.perfil.grado, companeros_de(alumno))
     return render(request, "core/detalle_alumno.html", {
         "alumno": alumno, "progresos": progresos, "pagina": pag, "por_subtema": por_subtema,
+        "materias": materias, "umbral": UMBRAL_DEBIL, "min_intentos": MIN_INTENTOS,
     })
 
 

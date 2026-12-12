@@ -22,17 +22,21 @@
         <a href="{% url 'panel_colegios' %}">Colegios</a>
         <a href="{% url 'panel_profesores' %}">Profesores</a>
         <a href="{% url 'panel_profesor' %}">Alumnos</a>
+        <a href="{% url 'avance_aula' %}">Avance del aula</a>
         <a href="{% url 'banco' %}">Ejercicios</a>
       {% elif es_director %}
         <a href="{% url 'panel_profesores' %}">Profesores</a>
         <a href="{% url 'panel_profesor' %}">Alumnos</a>
+        <a href="{% url 'avance_aula' %}">Avance del aula</a>
         <a href="{% url 'banco' %}">Ejercicios</a>
       {% elif es_profesor %}
         <a href="{% url 'panel_profesor' %}">Alumnos</a>
+        <a href="{% url 'avance_aula' %}">Avance del aula</a>
         <a href="{% url 'banco' %}">Ejercicios</a>
         <a href="{% url 'crear_alumno' %}">Nuevo alumno</a>
       {% else %}
         <a href="{% url 'panel_alumno' %}">Mis materias</a>
+        <a href="{% url 'mis_temas' %}">Mis temas</a>
         <a href="{% url 'historial' %}">Mi historial</a>
       {% endif %}
       <span class="quien">{{ user.get_full_name|default:user.username }}</span>

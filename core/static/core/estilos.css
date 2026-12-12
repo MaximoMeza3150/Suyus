@@ -207,3 +207,61 @@ input:focus, select:focus, .boton:focus-visible, a:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .boton:hover { transform: none; }
 }
+
+/* ---------------------------------------------------------- mapa de temas (gráfico de araña) */
+.radar { width: 100%; max-width: 720px; height: auto; display: block; margin: 0 auto; }
+.mapa-temas > input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+.pestanas { display: flex; gap: .5rem; flex-wrap: wrap; margin: .6rem 0 1rem; }
+.pestana {
+  font-family: var(--display); font-weight: bold; font-size: .95rem; cursor: pointer; margin: 0;
+  border: 2px solid var(--tinta); border-radius: 999px; padding: .35rem 1rem; background: #fff; color: var(--tinta);
+}
+.panel-materia { display: none; }
+#m-Aritmetica:checked ~ .pestanas label[for=m-Aritmetica],
+#m-Algebra:checked ~ .pestanas label[for=m-Algebra],
+#m-Geometria:checked ~ .pestanas label[for=m-Geometria] { background: var(--c); color: #fff; box-shadow: 2px 2px 0 var(--tinta); }
+#m-Aritmetica:checked ~ .paneles .p-Aritmetica,
+#m-Algebra:checked ~ .paneles .p-Algebra,
+#m-Geometria:checked ~ .paneles .p-Geometria { display: grid; }
+.mapa-temas > input:focus-visible ~ .pestanas { outline: 3px solid var(--ambar); outline-offset: 4px; border-radius: 999px; }
+.dos-columnas { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.leyenda { display: flex; gap: 1.2rem; font-size: .85rem; color: var(--tinta-suave); align-items: center; justify-content: center; flex-wrap: wrap; }
+.leyenda i { display: inline-block; width: 26px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: .35rem; }
+.leyenda i.punteada { border-top-style: dashed; }
+.tema-fila {
+  display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+  border: 2px solid var(--linea); border-radius: 8px; padding: .55rem .8rem; margin-bottom: .5rem; background: #fff;
+}
+.tema-fila.debil { border-color: #eda49d; background: var(--error-fondo); }
+.tema-fila.fuerte { border-color: #9bd8ae; background: var(--correcto-fondo); }
+.tema-fila .cifra-tema { font-family: var(--datos); font-weight: bold; white-space: nowrap; }
+.chico { font-size: .8rem; }
+.acciones { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.boton.pdf { background: var(--error); }
+.tres-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1.3rem; }
+.tres-columnas .hoja { margin: 0; min-width: 0; }
+.dos-hojas { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.3rem; }
+@media (max-width: 800px) { .dos-columnas { grid-template-columns: 1fr; } }
+
+/* ---------------------------------------------------------- reporte imprimible */
+.herramientas-reporte { max-width: 794px; margin: 0 auto 1rem; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.herramientas-reporte .apunte { margin-left: auto; }
+.a4 {
+  max-width: 794px; margin: 0 auto 1.5rem; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.18);
+  padding: 44px 50px; font-size: 13px;
+}
+.a4 h1 { font-size: 22px; margin: 2px 0; }
+.a4 h3 { margin-top: 18px; }
+.a4 table { font-size: 12px; }
+.a4 th { font-size: 11px; }
+.a4 .cabecera { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 3px solid var(--tinta); padding-bottom: 10px; margin-bottom: 14px; }
+.a4 .bloque { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: center; border-top: 1px solid var(--linea); padding: 8px 0; break-inside: avoid; }
+.a4 .observaciones { border: 1px solid var(--linea); border-radius: 6px; height: 80px; margin-top: 6px; }
+.a4 .firmas { margin-top: 60px; display: flex; justify-content: space-between; }
+.a4 .firmas div { border-top: 1px solid var(--tinta); width: 230px; text-align: center; padding-top: 4px; font-size: 12px; }
+@media print {
+  body { background: #fff; }
+  .barra, .herramientas-reporte, .aviso { display: none; }
+  main { padding: 0; max-width: none; }
+  .a4 { box-shadow: none; padding: 0; max-width: none; }
+}

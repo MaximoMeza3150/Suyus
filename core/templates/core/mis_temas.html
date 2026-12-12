@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block titulo %}Mis temas{% endblock %}
+{% block contenido %}
+<div class="hoja">
+  <p class="eyebrow">Hola, {{ user.first_name|default:user.username }} · {{ perfil.grado }}to grado {{ perfil.seccion }}</p>
+  <h1>Mis temas: ¿dónde estoy fuerte y qué debo reforzar?</h1>
+  <p class="apunte">El gráfico muestra tu porcentaje de aciertos en cada tema del año. Mientras más lejos del centro, mejor.
+    Los puntos rojos (zona rosada, menos de {{ umbral }}%) son los temas que te conviene practicar.</p>
+</div>
+<div class="hoja">
+  {% include "core/_mapa_temas.html" with modo="alumno" %}
+</div>
+{% endblock %}
