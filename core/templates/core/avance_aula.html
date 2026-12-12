@@ -38,16 +38,19 @@
 
 <div class="dos-hojas">
   <div class="hoja">
-    <h2>Temas que más le cuestan al aula</h2>
-    {% if dificiles %}
+    <h2>Temas prioritarios para reforzar con toda el aula</h2>
+    <p class="apunte chico">El aula está bajo {{ umbral }}% o al menos la mitad de los alumnos tiene dificultad en el tema.</p>
+    {% if prioritarios %}
     <table>
-      <tr><th>Tema</th><th>Materia</th><th>Aciertos</th></tr>
-      {% for t in dificiles %}
-      <tr><td>{{ t.tema }} <span class="apunte chico">({{ t.mes|lower }})</span></td><td style="color: {{ t.color }}; font-weight: 600">{{ t.materia }}</td>
-          <td class="dato {% if t.estado == 'debil' %}no{% endif %}">{{ t.pct }}%</td></tr>
+      <tr><th>#</th><th>Tema</th><th>Aciertos</th><th>Con dificultad</th></tr>
+      {% for t in prioritarios %}
+      <tr><td class="dato"><strong>{{ t.orden }}</strong></td>
+        <td>{{ t.tema }}<br><span class="chico" style="color: {{ t.color }}; font-weight: 600">{{ t.materia }}</span> <span class="apunte chico">· {{ t.mes|lower }}</span></td>
+        <td class="dato {% if t.estado == 'debil' %}no{% endif %}">{{ t.pct }}%</td>
+        <td class="dato">{{ t.con_dificultad }} de {{ t.con_datos }}</td></tr>
       {% endfor %}
     </table>
-    {% else %}<p class="apunte">Todavía no hay suficientes respuestas.</p>{% endif %}
+    {% else %}<p class="apunte">No hay temas que deban reforzarse con toda el aula.</p>{% endif %}
   </div>
   <div class="hoja">
     <h2>Alumnos que necesitan apoyo</h2>

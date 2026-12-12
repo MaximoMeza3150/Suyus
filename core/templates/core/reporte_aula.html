@@ -22,6 +22,23 @@
     <div class="marcador"><div class="cifra" style="color: var(--error)">{{ resumen.debiles }}</div><div class="rotulo">Temas bajo {{ umbral }}%</div></div>
   </div>
 
+  <h3>Temas prioritarios para reforzar con toda el aula</h3>
+  <p class="apunte chico">Temas donde el aula está por debajo de {{ umbral }}% de aciertos o donde al menos la mitad de los alumnos tiene dificultad. Ordenados de mayor a menor prioridad.</p>
+  {% if prioritarios %}
+  <table>
+    <tr><th>#</th><th>Tema</th><th>Materia</th><th>Aciertos del aula</th><th>Alumnos con dificultad</th></tr>
+    {% for t in prioritarios %}
+    <tr><td class="dato"><strong>{{ t.orden }}</strong></td>
+      <td>{{ t.tema }} <span class="apunte chico">({{ t.mes|lower }})</span></td>
+      <td style="color: {{ t.color }}; font-weight: 600">{{ t.materia }}</td>
+      <td class="dato {% if t.estado == 'debil' %}no{% endif %}">{{ t.pct }}%</td>
+      <td class="dato">{{ t.con_dificultad }} de {{ t.con_datos }} <span class="apunte">({{ t.proporcion }}%)</span></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No hay temas que deban reforzarse con toda el aula. ¡Buen trabajo!</p>
+  {% endif %}
+
   <h3>Mapa de temas del aula</h3>
   {% for m in materias %}
   <div class="bloque">

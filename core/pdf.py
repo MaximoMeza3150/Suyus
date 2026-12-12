@@ -243,6 +243,29 @@ def reporte_aula(datos, encabezado):
                                 ("TOPPADDING", (0, 0), (-1, -1), 6)]))
     h.append(cifras)
 
+    h.append(Paragraph("Temas prioritarios para reforzar con toda el aula", E["h2"]))
+    h.append(_leyenda("Temas donde el aula está por debajo de %d%% de aciertos o donde al menos la mitad de los "
+                      "alumnos tiene dificultad. Ordenados de mayor a menor prioridad." % datos["umbral"]))
+    h.append(Spacer(1, 4))
+    if datos["prioritarios"]:
+        filas = [["#", "Tema", "Materia", "Aciertos del aula", "Alumnos con dificultad"]]
+        extra = []
+        for i, t in enumerate(datos["prioritarios"], start=1):
+            filas.append([str(t["orden"]),
+                          Paragraph('%s <font size="7" color="#8a9ab3">(%s)</font>' % (t["tema"], t["mes"].lower()),
+                                    E["normal"]),
+                          t["materia"], _pct(t["pct"]),
+                          "%d de %d (%d%%)" % (t["con_dificultad"], t["con_datos"], t["proporcion"])])
+            extra.append(("TEXTCOLOR", (2, i), (2, i), colors.HexColor(t["color"])))
+            if t["pct"] < UMBRAL_DEBIL:
+                extra.append(("TEXTCOLOR", (3, i), (3, i), ROJO))
+        extra += [("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"), ("FONTNAME", (2, 1), (3, -1), "Helvetica-Bold")]
+        t = Table(filas, colWidths=[8 * mm, 72 * mm, 26 * mm, 30 * mm, 42 * mm])
+        t.setStyle(_estilo_tabla(extra))
+        h.append(t)
+    else:
+        h.append(Paragraph("No hay temas que deban reforzarse con toda el aula.", E["normal"]))
+
     h.append(Paragraph("Mapa de temas del aula", E["h2"]))
     h.append(_leyenda("Porcentaje de aciertos de toda el aula en cada tema · zona rosada: menos de %d%%."
                       % datos["umbral"]))

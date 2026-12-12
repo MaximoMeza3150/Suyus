@@ -128,3 +128,12 @@ class PruebasDeReportes(TestCase):
         self.client.login(username="ana", password="clave1234")
         self.assertEqual(self.client.get(reverse("avance_aula")).status_code, 302)
         self.assertEqual(self.client.get(reverse("reporte_alumno_pdf", args=[self.ana.id])).status_code, 302)
+
+    def test_temas_prioritarios_del_aula(self):
+        self.client.login(username="profe", password="clave1234")
+        r = self.client.get(reverse("reporte_aula"))
+        prioritarios = r.context["prioritarios"]
+        # Tema 4: Ana 20% y Beto 100% -> aula 60%, 1 de 2 alumnos con dificultad (50%) -> prioritario
+        self.assertEqual([t["mes_num"] for t in prioritarios], [4])
+        self.assertEqual((prioritarios[0]["con_dificultad"], prioritarios[0]["con_datos"]), (1, 2))
+        self.assertContains(r, "Temas prioritarios para reforzar con toda el aula")

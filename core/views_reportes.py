@@ -16,6 +16,11 @@ from .views import _alumnos_visibles, _alumno_visible_o_404, _gestiona_personas,
 
 NOMBRE_NIVEL = dict(NIVELES)
 
+# Un tema es prioritario para toda el aula si el aula está bajo el umbral o si al menos
+# esta proporción de los alumnos (con datos en ese tema) está bajo el umbral.
+PROPORCION_PRIORITARIA = 0.5
+MAX_PRIORITARIOS = 5
+
 
 # --------------------------------------------------------------------- utilidades
 def nombre_aula(grado, seccion):
@@ -128,7 +133,7 @@ def _datos_aula(aula):
             "etiquetas": [t["tema"] for t in temas],
             "series": [{"valores": [t["pct"] for t in temas], "color": COLORES[clave], "principal": True}],
         })
-    todos = [dict(t, materia=m["nombre"], color=m["color"]) for m in materias for t in m["temas"]
+    todos = [dict(t, materia=m["nombre"], color=m["color"], curso=m["clave"]) for m in materias for t in m["temas"]
              if t["pct"] is not None]
     dificiles = sorted(todos, key=lambda t: t["pct"])[:6]
 
@@ -151,12 +156,31 @@ def _datos_aula(aula):
         })
     apoyo = sorted((f for f in filas_alumnos if len(f["debiles"]) >= 3), key=lambda f: -len(f["debiles"]))
 
+    # Temas prioritarios para reforzar con toda el aula
+    prioritarios = []
+    for t in todos:
+        con_datos = con_dificultad = 0
+        for a in alumnos:
+            tot, k = individual[a.id][t["curso"]].get(t["mes_num"], (0, 0))
+            if tot >= MIN_INTENTOS:
+                con_datos += 1
+                con_dificultad += 100 * k / tot < UMBRAL_DEBIL
+        proporcion = con_dificultad / con_datos if con_datos else 0
+        if t["pct"] < UMBRAL_DEBIL or proporcion >= PROPORCION_PRIORITARIA:
+            prioritarios.append(dict(t, con_datos=con_datos, con_dificultad=con_dificultad,
+                                     proporcion=round(100 * proporcion)))
+    prioritarios.sort(key=lambda t: (-t["proporcion"], t["pct"]))
+    prioritarios = prioritarios[:MAX_PRIORITARIOS]
+    for i, t in enumerate(prioritarios, start=1):
+        t["orden"] = i
+
     intentos = Intento.objects.filter(alumno__in=alumnos, ejercicio__grado=grado)
     total = intentos.count()
     ok = intentos.filter(correcto=True).count()
     return {
         "aula": aula, "nombre_aula": nombre_aula(grado, aula["seccion"]),
-        "materias": materias, "dificiles": dificiles, "apoyo": apoyo,
+        "materias": materias, "dificiles": dificiles, "apoyo": apoyo, "prioritarios": prioritarios,
+        "proporcion_prioritaria": round(100 * PROPORCION_PRIORITARIA),
         "filas_alumnos": filas_alumnos,
         "resumen": {"alumnos": len(alumnos), "respuestas": total,
                     "pct": round(100 * ok / total) if total else None,
